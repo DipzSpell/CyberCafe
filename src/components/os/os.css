@@ -1,0 +1,573 @@
+/* ===== The fake OS inside the CRT ===== */
+
+.os-desktop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* teal-green: phosphor washed over the tube background */
+  background-color: theme(colors.screen-bg);
+  background-image:
+    radial-gradient(ellipse 120% 90% at 50% 40%, rgba(143, 227, 196, 0.1), transparent 70%),
+    linear-gradient(rgba(143, 227, 196, 0.16), rgba(143, 227, 196, 0.16));
+  font-family: Tahoma, Verdana, sans-serif;
+}
+
+/* --- Desktop icons --- */
+
+.os-icons {
+  position: absolute;
+  top: 4%;
+  left: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.os-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 76px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.os-icon svg {
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45));
+}
+
+.os-icon-label {
+  font-size: 10px;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+  padding: 1px 3px;
+  text-align: center;
+}
+
+.os-icon:focus-visible .os-icon-label,
+.os-icon:active .os-icon-label {
+  background: theme(colors.xp-blue);
+  outline: 1px dotted rgba(255, 255, 255, 0.8);
+}
+
+/* --- Windows --- */
+
+.os-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 5px 5px 2px 2px;
+  background-color: theme(colors.xp-blue);
+  box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.45);
+  padding: 0 3px 3px;
+  min-width: 180px;
+}
+
+.os-window--max {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 30px) !important;
+  transform: none !important;
+  border-radius: 0;
+}
+
+.os-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 3px 0 6px;
+  border-radius: 4px 4px 0 0;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(0, 0, 0, 0.18)
+  );
+  cursor: default;
+  user-select: none;
+  touch-action: none;
+}
+
+.os-window:not(.os-window--focused) .os-titlebar {
+  filter: saturate(0.35) brightness(1.08);
+}
+
+.os-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.os-titlebtn {
+  flex-shrink: 0;
+  width: 20px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  color: #fff;
+  background-color: theme(colors.xp-blue);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.os-titlebtn:active {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.15));
+}
+
+.os-titlebtn--close {
+  background-color: theme(colors.bill-red);
+}
+
+.os-window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-top: 0;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* --- Taskbar --- */
+
+.os-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 30px;
+  padding-right: 2px;
+  background-color: theme(colors.xp-blue);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 255, 255, 0.05) 40%,
+    rgba(0, 0, 0, 0.22)
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.os-start {
+  display: flex;
+  align-items: center;
+  padding: 0 14px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.15));
+  border: 0;
+  border-right: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+}
+
+.os-start:active {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.1));
+}
+
+.os-tasks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 2px;
+  overflow: hidden;
+}
+
+.os-task-btn {
+  flex: 0 1 120px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 6px;
+  font-size: 10px;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.os-task-btn--active {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.1));
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.os-clock {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 10px;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.2);
+}
+
+/* --- Winamp-ish radio widget --- */
+
+.radio-host {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  left: -9999px;
+}
+
+.wa {
+  position: absolute;
+  right: 8px;
+  bottom: 38px;
+  z-index: 8000;
+  width: 190px;
+  padding: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  background-color: theme(colors.cabinet-shadow);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    2px 3px 9px rgba(0, 0, 0, 0.45);
+  font-family: Tahoma, Verdana, sans-serif;
+}
+
+.wa-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px 2px;
+}
+
+.wa-titletext {
+  flex: 1;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.wa-mute {
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  color: theme(colors.phosphor);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.wa-mute[aria-pressed='true'] {
+  color: theme(colors.bill-red);
+}
+
+/* the LCD panel */
+.wa-display {
+  padding: 3px 5px 4px;
+  background: #0a1410;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.wa-spectrum {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+  margin-bottom: 3px;
+}
+
+.wa-bar {
+  flex: 1;
+  height: 100%;
+  transform-origin: bottom;
+  transform: scaleY(0.16);
+  background: linear-gradient(180deg, theme(colors.phosphor), rgba(143, 227, 196, 0.35));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-spectrum:not(.wa-spectrum--idle) .wa-bar {
+    animation-name: wa-bounce;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes wa-bounce {
+  from {
+    transform: scaleY(0.16);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.wa-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 10px;
+  color: theme(colors.phosphor);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-marquee-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: wa-scroll 13s linear infinite;
+  }
+}
+
+@keyframes wa-scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.wa-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 3px 3px;
+}
+
+.wa-btn {
+  width: 22px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.8);
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.14));
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.wa-btn:active {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.2));
+}
+
+.wa-vol {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+.wa-vol input {
+  width: 100%;
+  height: 14px;
+  accent-color: theme(colors.phosphor);
+  cursor: pointer;
+}
+
+.wa-layers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 0 3px 3px;
+}
+
+.wa-layer {
+  font-family: inherit;
+  font-size: 8px;
+  padding: 2px 3px;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.wa-layer--on {
+  color: theme(colors.phosphor);
+  background: rgba(143, 227, 196, 0.16);
+  box-shadow: inset 0 0 4px rgba(143, 227, 196, 0.35);
+}
+
+/* --- Window contents --- */
+
+.os-orkut-header {
+  padding: 6px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  font-style: italic;
+  color: theme(colors.bill-red);
+  background: rgba(193, 53, 42, 0.1);
+  border-bottom: 1px solid rgba(193, 53, 42, 0.25);
+}
+
+.os-orkut-section {
+  margin: 8px;
+  border: 1px solid rgba(193, 53, 42, 0.25);
+}
+
+.os-orkut-section-title {
+  padding: 3px 6px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(193, 53, 42, 0.75);
+}
+
+.os-orkut-row {
+  padding: 5px 6px;
+  border-top: 1px solid rgba(193, 53, 42, 0.15);
+}
+
+.os-orkut-row:first-of-type {
+  border-top: 0;
+}
+
+.os-orkut-meta {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 10px;
+}
+
+.os-avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  display: grid;
+  place-items: center;
+  color: rgba(0, 0, 0, 0.35);
+  font-size: 9px;
+  text-align: center;
+}
+
+.os-cs-body {
+  position: relative;
+  height: 100%;
+  min-height: 150px;
+  background: #000;
+}
+
+.os-cs-dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(78%, 260px);
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55));
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.os-cs-dialog-title {
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background-color: theme(colors.xp-blue);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.15));
+}
+
+.os-cs-dialog-body {
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.os-btn {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 2px 16px;
+  color: rgba(0, 0, 0, 0.85);
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25));
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.os-btn:active {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.2));
+}
+
+.os-yahoo-group {
+  padding: 4px 6px;
+  font-weight: 700;
+  background: rgba(36, 94, 220, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.os-yahoo-buddy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.os-yahoo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.os-yahoo-buddy--busy {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 700;
+}
+
+.os-yahoo-buddy--busy .os-yahoo-dot {
+  background: theme(colors.bill-red);
+  border-color: rgba(0, 0, 0, 0.4);
+}
+
+.os-statusbar {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.65);
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55));
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}

@@ -1,0 +1,549 @@
+/* ===== The CRT monitor — signature element, gets all the detail budget ===== */
+
+/* --- The room: dim, with a tubelight spilling from above --- */
+
+.crt-scene {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: theme(colors.cabinet-shadow);
+  background-image:
+    /* fluorescent tube pooling on the back wall */
+    radial-gradient(ellipse 120% 50% at 50% -12%, rgba(255, 255, 255, 0.2), transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.7) 0%,
+      rgba(0, 0, 0, 0.83) 45%,
+      rgba(0, 0, 0, 0.9) 100%
+    );
+}
+
+.crt-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: clamp(8px, 2.5vh, 26px) clamp(8px, 3vw, 28px) 0;
+}
+
+/* --- Monitor shell: yellowed beige plastic against the dark --- */
+
+.crt-monitor {
+  position: relative;
+  z-index: 1;
+  /* the dvh term keeps the whole monitor on screen; ~72dvh tall in practice */
+  width: min(94vw, 730px, 94dvh);
+  /* sink the base well below the horizon so desk surface shows behind the
+     monitor on both sides — that overlap is what makes it sit ON the desk */
+  margin-bottom: -7%;
+  /* thick bezel, chin roughly twice the side width */
+  padding: 4.4% 4.6% 0;
+  border-radius: 4% / 3%;
+  background-color: theme(colors.cabinet);
+  background-image:
+    /* curved plastic: bright near the top-left, falling away to the edges */
+    linear-gradient(
+      95deg,
+      rgba(0, 0, 0, 0.16) 0%,
+      rgba(255, 255, 255, 0.2) 9%,
+      rgba(255, 255, 255, 0.05) 46%,
+      rgba(0, 0, 0, 0.07) 82%,
+      rgba(0, 0, 0, 0.2) 100%
+    ),
+    linear-gradient(
+      177deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.08) 26%,
+      rgba(0, 0, 0, 0.05) 62%,
+      rgba(0, 0, 0, 0.22) 100%
+    ),
+    /* old plastic yellows from the edges inward */
+      radial-gradient(
+        ellipse 118% 118% at 50% 38%,
+        transparent 52%,
+        rgba(168, 154, 124, 0.42) 88%,
+        rgba(168, 154, 124, 0.6) 100%
+      );
+  box-shadow:
+    /* top edge highlight */
+    inset 0 2px 1px rgba(255, 255, 255, 0.62),
+    inset 3px 0 6px rgba(255, 255, 255, 0.12),
+    inset -5px 0 9px rgba(0, 0, 0, 0.16),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.24),
+    /* tight contact shadow at the base, then softer ones spreading forward */
+    0 5px 5px -2px rgba(0, 0, 0, 0.9),
+    0 14px 18px -8px rgba(0, 0, 0, 0.7),
+    0 40px 62px -18px rgba(0, 0, 0, 0.9);
+}
+
+/* seam where the two shell halves meet */
+.crt-monitor::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  z-index: 3;
+  border-radius: 3.4% / 2.5%;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+/* plastic grain (feTurbulence) over the bezel only */
+.crt-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* --- Screen opening: recessed tube frame, dust in the crevice --- */
+
+.crt-opening {
+  position: relative;
+  border-radius: 3.4%/4.4%;
+  padding: 1.7%;
+  background-color: theme(colors.screen-bg);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.76));
+  box-shadow:
+    inset 0 6px 11px rgba(0, 0, 0, 0.82),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6),
+    inset 5px 0 9px rgba(0, 0, 0, 0.62),
+    inset -5px 0 9px rgba(0, 0, 0, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.4),
+    0 -1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* --- The glass --- */
+
+.crt-screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  /* barrel: corners curve inward into the tube */
+  border-radius: 5% / 6.5%;
+  background-color: theme(colors.screen-bg);
+  background-image: radial-gradient(
+    ellipse 116% 96% at 50% 44%,
+    rgba(143, 227, 196, 0.12) 0%,
+    rgba(143, 227, 196, 0.035) 52%,
+    rgba(0, 0, 0, 0.14) 82%
+  );
+  box-shadow: inset 0 0 clamp(30px, 6vw, 64px) rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crt-screen {
+    animation: crt-breathe 6.5s ease-in-out infinite;
+  }
+}
+
+@keyframes crt-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.97;
+  }
+}
+
+/* powered-off glass: no phosphor bulge, no breathing — just dead glass */
+.crt-screen--off {
+  animation: none;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.47));
+}
+
+.crt-content {
+  position: absolute;
+  inset: 0;
+}
+
+/* power-on wake: white line blooms open across the tube */
+.crt-wake {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.9);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+/* overlays stack above content, top to bottom in DOM order */
+.crt-bloom,
+.crt-scanlines,
+.crt-vignette,
+.crt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* phosphor is brightest at the centre of the tube and falls off outward */
+.crt-bloom {
+  background: radial-gradient(
+    ellipse 74% 66% at 50% 44%,
+    rgba(143, 227, 196, 0.13) 0%,
+    rgba(143, 227, 196, 0.05) 48%,
+    transparent 78%
+  );
+}
+
+/* 1px line every 2px, ~5% average darkening */
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.1) 0px,
+    rgba(0, 0, 0, 0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+/* barrel curvature: edges darken and corners bend away into the tube */
+.crt-vignette {
+  background:
+    radial-gradient(
+      ellipse 98% 94% at 50% 50%,
+      transparent 38%,
+      rgba(0, 0, 0, 0.38) 74%,
+      rgba(0, 0, 0, 0.85) 100%
+    ),
+    /* corners pinched harder than the edges */
+      radial-gradient(circle at 0% 0%, rgba(0, 0, 0, 0.65), transparent 26%),
+    radial-gradient(circle at 100% 0%, rgba(0, 0, 0, 0.65), transparent 26%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.65), transparent 26%),
+    radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.65), transparent 26%);
+}
+
+/* a single diagonal sheen across the glass */
+.crt-glare {
+  background: linear-gradient(
+    118deg,
+    transparent 6%,
+    rgba(255, 255, 255, 0.055) 16%,
+    rgba(255, 255, 255, 0.11) 25%,
+    rgba(255, 255, 255, 0.03) 34%,
+    transparent 44%
+  );
+}
+
+/* chromatic fringe for anything rendered on the glass */
+.crt-text {
+  text-shadow:
+    1px 0 0 rgba(255, 70, 70, 0.3),
+    -1px 0 0 rgba(90, 255, 255, 0.22);
+}
+
+.crt-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crt-cursor {
+    animation: crt-blink 1.1s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes crt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --- Chin: sticker, vents, knobs, LED, power button --- */
+
+.crt-chin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 9.4%;
+  padding: 0 1%;
+}
+
+.crt-sticker {
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: clamp(8px, 1.5vw, 11px);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  padding: 2px 8px;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.crt-vents {
+  height: 8px;
+  width: clamp(50px, 15vw, 130px);
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0,
+    rgba(0, 0, 0, 0.18) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.crt-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.8vw, 14px);
+}
+
+.crt-knob {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.crt-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.crt-led--on {
+  /* amber: the one off-palette hex, mandated by the "amber power LED" spec */
+  background: #ffb44a;
+  box-shadow:
+    0 0 9px 2px rgba(255, 180, 74, 0.75),
+    inset 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crt-led--on {
+    animation: crt-led-flick 0.55s steps(1, end) 1;
+  }
+}
+
+@keyframes crt-led-flick {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.crt-power {
+  width: clamp(18px, 3.2vw, 26px);
+  height: clamp(18px, 3.2vw, 26px);
+  border-radius: 50%;
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(0, 0, 0, 0.14));
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+    0 1px 1px rgba(255, 255, 255, 0.35),
+    0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+/* --- The desk: one plane running forward, everything on it frontal --- */
+
+.crt-desk {
+  position: relative;
+  flex-shrink: 0;
+  height: clamp(96px, 24dvh, 210px);
+  /* built on `cabinet`, not `cabinet-shadow` — a warmer, lighter plane so the
+     desk reads as a different surface from the wall instead of more of it */
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.46) 16%,
+    rgba(0, 0, 0, 0.4) 52%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+}
+
+/* the monitor's shadow pooling where the desk meets the wall */
+.crt-desk::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 34%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* front laminate lip */
+.crt-desk::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.45));
+}
+
+/* keyboard: seen from the same frontal angle as the monitor, so it reads
+   almost edge-on — a shallow taper, not a top-down trapezoid */
+.desk-keyboard {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: min(60%, 490px);
+  height: clamp(54px, 10.5dvh, 98px);
+  /* px, not % — percentage padding resolves against width and would swallow
+     the row space on a short, wide box like this */
+  padding: 5px 6px;
+  /* 8deg is enough for the back edge to recede without foreshortening the
+     caps into slivers — the monitor is frontal, so this must be too */
+  transform: translateX(-50%) perspective(760px) rotateX(8deg);
+  transform-origin: 50% 100%;
+  border-radius: 5px 5px 3px 3px;
+  background-color: theme(colors.cabinet);
+  /* the chassis sits darker than the caps so the gaps between keys read as
+     shadow lines and each cap resolves as its own object */
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.46) 55%,
+    rgba(0, 0, 0, 0.56) 100%
+  );
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+.kb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+}
+
+.kb-row {
+  display: flex;
+  gap: 1.2%;
+  flex: 1;
+  min-height: 0;
+}
+
+.kb-key {
+  flex-basis: 0;
+  min-width: 0;
+  border-radius: 1.5px;
+  background-color: theme(colors.cabinet);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 1px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 45ms ease-out,
+    box-shadow 45ms ease-out,
+    filter 45ms ease-out;
+}
+
+/* cap travels down, loses its shadow, catches a little more light */
+.kb-key--down {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 rgba(0, 0, 0, 0);
+  filter: brightness(1.14);
+}
+
+/* cutting chai, standing on the desk beside the keyboard */
+.desk-chai {
+  position: absolute;
+  right: 13%;
+  bottom: 20%;
+  width: clamp(34px, 4.6vw, 54px);
+  height: clamp(46px, 6.2vw, 74px);
+  /* tapered: wider at the lip than the base */
+  clip-path: polygon(4% 0, 96% 0, 85% 100%, 15% 100%);
+  /* thin glass, with one crisp vertical highlight down the left */
+  background: linear-gradient(
+    95deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.5) 13%,
+    rgba(255, 255, 255, 0.16) 22%,
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(255, 255, 255, 0.2) 76%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  /* tight contact shadow so it sits on the desk instead of floating */
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85)) drop-shadow(0 6px 9px rgba(0, 0, 0, 0.5));
+}
+
+/* the chai itself, two-thirds drunk */
+.desk-chai::before {
+  content: '';
+  position: absolute;
+  inset: 34% 0 0;
+  clip-path: polygon(7% 0, 93% 0, 85% 100%, 15% 100%);
+  background-color: theme(colors.cabinet-shadow);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.1) 9%,
+    rgba(0, 0, 0, 0.16) 45%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+/* glass lip catches the tubelight */
+.desk-chai::after {
+  content: '';
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+/* where the glass stood before this one — dried tea ring on the desk */
+.desk-ring {
+  position: absolute;
+  right: 6%;
+  bottom: 15%;
+  width: clamp(32px, 4.2vw, 50px);
+  height: clamp(10px, 1.3vw, 16px);
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-cabinet font-chrome text-register-ink antialiased;
+  }
+
+  /* Quality floor: visible focus everywhere, no exceptions */
+  :focus-visible {
+    outline: 2px solid theme('colors.xp-blue');
+    outline-offset: 2px;
+  }
+}
+
+/* Quality floor: reduced motion kills flicker, drift, and entry animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
