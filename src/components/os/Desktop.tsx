@@ -3,11 +3,13 @@ import Window, { type WindowFrame } from './Window'
 import Taskbar from './Taskbar'
 import DesktopIcon from './DesktopIcon'
 import Winamp from './Winamp'
+import SessionClock from './SessionClock'
 import { HeartIcon, CrosshairIcon, SmileyIcon, FolderIcon } from './icons'
 import Orkut from './windows/Orkut'
 import CounterStrike from './windows/CounterStrike'
 import YahooMessenger from './windows/YahooMessenger'
 import NewFolder from './windows/NewFolder'
+import { useIsHandheld } from '../../state/useMediaQuery'
 import './os.css'
 
 type WindowId = 'orkut' | 'cs' | 'yahoo' | 'folder'
@@ -59,6 +61,9 @@ const closedWin: WinState = { open: false, minimized: false, maximized: false, z
 
 export default function Desktop() {
   const desktopRef = useRef<HTMLDivElement>(null)
+  // a 350px-wide tube has no room for a 76%-wide floating window, and dragging
+  // one with a thumb inside a CRT is a worse toy than it sounds
+  const handheld = useIsHandheld()
   const zCounter = useRef(1)
   const [wins, setWins] = useState<Record<WindowId, WinState>>({
     orkut: closedWin,
@@ -111,7 +116,8 @@ export default function Desktop() {
           frame={DEFS[id].frame}
           zIndex={wins[id].z}
           focused={wins[id].z === topZ}
-          maximized={wins[id].maximized}
+          maximized={wins[id].maximized || handheld}
+          allowMaximize={!handheld}
           dragArea={desktopRef}
           onFocus={() => focusWindow(id)}
           onClose={() => closeWindow(id)}
@@ -123,6 +129,9 @@ export default function Desktop() {
       ))}
 
       <Winamp />
+
+      {/* burnt into the corner of the glass, not a taskbar tray item */}
+      <SessionClock />
 
       <Taskbar
         tasks={IDS.filter((id) => wins[id].open).map((id) => ({

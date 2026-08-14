@@ -3,6 +3,7 @@
 /* --- The room: dim, with a tubelight spilling from above --- */
 
 .crt-scene {
+  position: relative;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -19,7 +20,35 @@
     );
 }
 
+/* The room photograph, if one has been dropped in. Its whole job is depth —
+   it must never compete with the tube, which is the brightest thing on the
+   page. Blurred past recognition, dimmed to a third, then a dark wash on top.
+   Absent file: nothing renders and the painted gradients above carry the room
+   on their own. */
+.crt-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4px) brightness(0.35) saturate(0.6);
+  /* the blur samples past the edges and would show a soft border */
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.crt-backdrop-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.72));
+  pointer-events: none;
+}
+
 .crt-stage {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -158,9 +187,21 @@
   background-image: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.47));
 }
 
+/* an unpowered tube has no phosphor to glow, so the bloom goes with the picture */
+.crt-screen--off .crt-bloom {
+  display: none;
+}
+
 .crt-content {
   position: absolute;
   inset: 0;
+  /* nothing drawn on the tube may reach the bezel, whatever it is or however
+     it is sized — the glass is the hard boundary */
+  overflow: hidden;
+  /* the tube is the layout container for anything drawn on it — the ending
+     sizes itself in cqw so it scales with the monitor instead of overflowing
+     a 4:3 box that is barely 250px tall on a phone */
+  container-type: size;
 }
 
 /* power-on wake: white line blooms open across the tube */
@@ -377,6 +418,8 @@
 
 .crt-desk {
   position: relative;
+  /* above the backdrop wash, which is a positioned sibling */
+  z-index: 1;
   flex-shrink: 0;
   height: clamp(96px, 24dvh, 210px);
   /* built on `cabinet`, not `cabinet-shadow` — a warmer, lighter plane so the
@@ -546,4 +589,66 @@
   border-radius: 50%;
   border: 2px solid rgba(0, 0, 0, 0.2);
   box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Phone: the tube is the whole product, everything else gets out ===== */
+
+/* Most traffic arrives here — portrait, one thumb, from a reel. The glass is
+   4:3 and cannot be reshaped, so the only pixels to win back are the bezel,
+   the desk and the room. All three give ground. */
+@media (max-width: 720px), (max-height: 520px) and (max-width: 1000px) {
+  .crt-stage {
+    /* nothing below to sit on any more, so centre the tube in the room */
+    align-items: center;
+    padding: 4px 0 0;
+  }
+
+  .crt-monitor {
+    /* edge to edge: the 6vw the desktop layout kept as breathing room is
+       ~23px of glass on a phone */
+    width: min(100vw, 96dvh);
+    /* a real bezel is ~18mm; at this size that reads as a border, not a
+       cabinet — thin it until the picture is the only thing you see */
+    padding: 1.7% 1.8% 0;
+    margin-bottom: 0;
+    border-radius: 2.6% / 2%;
+  }
+
+  .crt-monitor::before {
+    inset: 3px;
+  }
+
+  /* the chin keeps the LED and the power button — they are the tell that this
+     is a monitor and not a video — and drops the parts that need width */
+  .crt-chin {
+    height: 7.2%;
+    gap: 6px;
+  }
+
+  .crt-sticker,
+  .crt-vents {
+    display: none;
+  }
+
+  .crt-controls {
+    margin-left: auto;
+  }
+
+  /* the desk survives as a strip: enough to ground the monitor, not enough to
+     cost the picture anything. It also absorbs the home-indicator inset, so
+     nothing of the tube ever sits under it. */
+  .crt-desk {
+    height: calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .crt-desk::before {
+    height: 100%;
+  }
+
+  /* no room in portrait, and no physical keyboard to mirror anyway */
+  .desk-keyboard,
+  .desk-chai,
+  .desk-ring {
+    display: none;
+  }
 }

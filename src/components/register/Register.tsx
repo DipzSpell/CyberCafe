@@ -45,83 +45,100 @@ export default function Register({ machineNo, onCheckIn }: RegisterProps) {
       className="register-overlay"
       exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.4, delay: 0.1 } }}
     >
-      <motion.form
-        className="register-card"
-        onSubmit={handleSubmit}
-        initial={{ rotate: -1.5 }}
-        exit={
-          reduceMotion
-            ? { opacity: 0, transition: { duration: 0 } }
-            : {
-                y: '75vh',
-                rotate: -10,
-                opacity: 0,
-                transition: { duration: 0.55, ease: [0.4, 0, 1, 1] },
-              }
-        }
-      >
-        <svg className="register-grain" aria-hidden="true">
-          <filter id="register-paper-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" stitchTiles="stitch" />
-            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#register-paper-grain)" />
-        </svg>
-
-        <h1 className="register-title">ENTRY REGISTER</h1>
-
-        <div className="register-row">
-          <label className="register-label" htmlFor="register-naam">
-            Naam
-          </label>
-          <input
-            ref={inputRef}
-            id="register-naam"
-            className={`register-input${error ? ' register-input--error' : ''}`}
-            type="text"
-            maxLength={20}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={error ? 'bhaiya naam toh likho' : 'naam likho'}
-            value={name}
-            onChange={(e) => {
-              // start fetching the YouTube API now so the player is ready by
-              // the time they click — the gesture window is unforgiving on iOS
-              radio.prepare()
-              setName(e.target.value)
-              if (error) setError(false)
-            }}
-            aria-invalid={error}
-            aria-describedby={error ? 'register-naam-error' : undefined}
-            autoFocus
-          />
-          {error && (
-            <span id="register-naam-error" className="sr-only" role="alert">
-              bhaiya naam toh likho
-            </span>
-          )}
+      {/* board and card are one stack: whatever the tube's size, they are
+          measured and centred together, never independently */}
+      <div className="register-stack">
+        {/* the board on the wall, above the counter — first thing you see */}
+        <div className="register-board">
+          <span className="register-board-text" lang="hi">
+            साइबर कैफे
+          </span>
         </div>
 
-        <div className="register-row">
-          <label className="register-label" htmlFor="register-time">
-            Time
-          </label>
-          <input id="register-time" className="register-input" type="text" value={time} disabled />
-        </div>
+        <motion.form
+          className="register-card"
+          onSubmit={handleSubmit}
+          initial={{ rotate: -1.5 }}
+          exit={
+            reduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  // its own height, not the viewport — it has to clear the tube
+                  // it is clipped by, whatever size that tube is
+                  y: '140%',
+                  rotate: -10,
+                  opacity: 0,
+                  transition: { duration: 0.55, ease: [0.4, 0, 1, 1] },
+                }
+          }
+        >
+          <svg className="register-grain" aria-hidden="true">
+            <filter id="register-paper-grain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#register-paper-grain)" />
+          </svg>
 
-        <div className="register-row">
-          <span className="register-label">Machine No.</span>
-          <span className="register-value">{formatMachineNo(machineNo)}</span>
-        </div>
+          <h1 className="register-title">ENTRY REGISTER</h1>
 
-        <div className="register-ruling" aria-hidden="true" />
+          <div className="register-row">
+            <label className="register-label" htmlFor="register-naam">
+              Naam
+            </label>
+            <div className="register-field">
+              <input
+                ref={inputRef}
+                id="register-naam"
+                className={`register-input${error ? ' register-input--error' : ''}`}
+                type="text"
+                maxLength={20}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={error ? 'bhaiya naam toh likho' : 'naam likho'}
+                value={name}
+                onChange={(e) => {
+                  // start fetching the YouTube API now so the player is ready by
+                  // the time they click — the gesture window is unforgiving on iOS
+                  radio.prepare()
+                  setName(e.target.value)
+                  if (error) setError(false)
+                }}
+                aria-invalid={error}
+                aria-describedby={error ? 'register-naam-error' : undefined}
+                autoFocus
+              />
+              <span className="register-caret" aria-hidden="true">
+                <span className="register-ghost">{name}</span>
+                <span className="register-nib" />
+              </span>
+            </div>
+            {error && (
+              <span id="register-naam-error" className="sr-only" role="alert">
+                bhaiya naam toh likho
+              </span>
+            )}
+          </div>
 
-        <div className="register-actions">
-          <button className="register-stamp" type="submit">
-            &#8377;20 de diye
-          </button>
-        </div>
-      </motion.form>
+          <div className="register-row">
+            <label className="register-label" htmlFor="register-time">
+              Time
+            </label>
+            <input id="register-time" className="register-input" type="text" value={time} disabled />
+          </div>
+
+          <div className="register-row">
+            <span className="register-label">Machine No.</span>
+            <span className="register-value">{formatMachineNo(machineNo)}</span>
+          </div>
+
+          <div className="register-actions">
+            <button className="register-stamp" type="submit">
+              &#8377;20 de diye
+            </button>
+          </div>
+        </motion.form>
+      </div>
     </motion.div>
   )
 }

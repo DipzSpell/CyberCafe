@@ -70,6 +70,24 @@ export function startAmbience(): void {
   }
 }
 
+/**
+ * 0:00 — the loops stop dead, no release. `enabled` survives so the layer
+ * toggles a returning user set are still honoured next session.
+ */
+export function stopAmbience(): void {
+  running.forEach(({ source, gain }) => {
+    try {
+      source.stop()
+    } catch {
+      // already stopped — nothing to do
+    }
+    source.disconnect()
+    gain.disconnect()
+  })
+  running.clear()
+  started = false
+}
+
 export function isLayerEnabled(id: LayerId): boolean {
   return enabled.get(id) ?? true
 }

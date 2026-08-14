@@ -1,9 +1,43 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRadio } from '../../audio/RadioContext'
 import { isMuted, setMuted, subscribeMute } from '../../audio/engine'
 import { LAYERS, isLayerEnabled, setLayerEnabled, type LayerId } from '../../audio/ambience'
+import { SPOTIFY_PLAYLIST_URL } from '../../audio/playlist'
+import { useIsHandheld } from '../../state/useMediaQuery'
+import { MusicNoteIcon, SpeakerIcon } from './icons'
 
 const BARS = 14
+
+/**
+ * Cover art, addressed straight off the video id: /covers/<id>.jpg. No mapping
+ * table to keep in sync — drop a file in named after the id and it shows up.
+ * Anything missing falls back to the note, so the row never changes size.
+ */
+function Cover({ id, size }: { id: string | null; size: number }) {
+  const [failed, setFailed] = useState(false)
+
+  // a new track deserves a fresh attempt
+  useEffect(() => setFailed(false), [id])
+
+  const style = { width: size, height: size }
+  if (!id || failed)
+    return (
+      <span className="wa-cover wa-cover--empty" style={style} aria-hidden="true">
+        <MusicNoteIcon />
+      </span>
+    )
+  return (
+    <img
+      className="wa-cover"
+      style={style}
+      src={`/covers/${id}.jpg`}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  )
+}
 
 function Spectrum({ active }: { active: boolean }) {
   return (
@@ -19,12 +53,24 @@ function Spectrum({ active }: { active: boolean }) {
   )
 }
 
+/**
+ * The cafe radio.
+ *
+ * On a desktop it is the Winamp-shaped widget that has always been there. On a
+ * phone the same controls dock to the bottom edge of the glass: transport and
+ * title stay out, and the mute, volume and four ambience layers fold behind a
+ * speaker icon that opens a sheet. Nothing is dropped — only stacked.
+ */
 export default function Winamp() {
+  const handheld = useIsHandheld()
   const radio = useRadio()
   const [muted, setMutedState] = useState(isMuted)
   const [layers, setLayers] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(LAYERS.map((l) => [l.id, isLayerEnabled(l.id)])),
   )
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const speakerRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => subscribeMute(setMutedState), [])
 
@@ -34,68 +80,167 @@ export default function Winamp() {
     setLayers((l) => ({ ...l, [id]: next }))
   }
 
+  function closeSheet() {
+    setSheetOpen(false)
+    speakerRef.current?.focus()
+  }
+
+  // a sheet you can only leave by tapping is a keyboard trap
+  useEffect(() => {
+    if (!sheetOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeSheet()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // closeSheet only touches a setter and a ref, so this render's copy is fine
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetOpen])
+
+  // opening it moves focus in, so the first toggle is one Tab away
+  useEffect(() => {
+    if (sheetOpen) sheetRef.current?.querySelector('button')?.focus()
+  }, [sheetOpen])
+
+  // rotating to landscape swaps the layout out from under an open sheet
+  useEffect(() => {
+    if (!handheld) setSheetOpen(false)
+  }, [handheld])
+
+  const muteButton = (
+    <button
+      className="wa-mute"
+      type="button"
+      onClick={() => setMuted(!muted)}
+      aria-pressed={muted}
+      title={muted ? 'sab chalu karo' : 'sab band karo'}
+    >
+      {muted ? 'MUTED' : 'SOUND'}
+    </button>
+  )
+
+  const volumeSlider = (
+    <label className="wa-vol">
+      <span className="sr-only">Volume</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={radio.volume}
+        onChange={(e) => radio.setVolume(Number(e.target.value))}
+      />
+    </label>
+  )
+
+  const layerButtons = LAYERS.map((l) => (
+    <button
+      key={l.id}
+      className={`wa-layer${layers[l.id] ? ' wa-layer--on' : ''}`}
+      type="button"
+      onClick={() => toggleLayer(l.id)}
+      aria-pressed={layers[l.id]}
+    >
+      {l.label}
+    </button>
+  ))
+
+  const transport = (
+    <>
+      <button className="wa-btn" type="button" onClick={radio.prev} aria-label="Previous track">
+        &#9198;
+      </button>
+      <button
+        className="wa-btn"
+        type="button"
+        onClick={radio.toggle}
+        aria-label={radio.playing ? 'Pause' : 'Play'}
+      >
+        {radio.playing ? '⏸' : '▶'}
+      </button>
+      <button className="wa-btn" type="button" onClick={radio.next} aria-label="Next track">
+        &#9197;
+      </button>
+    </>
+  )
+
+  const title = (
+    <div className="wa-marquee">
+      <span className={radio.playing ? 'wa-marquee-text' : undefined}>{radio.title}</span>
+    </div>
+  )
+
+  if (handheld) {
+    return (
+      <>
+        <div className="wa-dock">
+          {transport}
+          <Cover id={radio.trackId} size={22} />
+          <div className="wa-dock-title">{title}</div>
+          <button
+            ref={speakerRef}
+            className={`wa-speaker${muted ? ' wa-speaker--muted' : ''}`}
+            type="button"
+            onClick={() => (sheetOpen ? closeSheet() : setSheetOpen(true))}
+            aria-expanded={sheetOpen}
+            aria-label={muted ? 'Awaaz settings — abhi muted hai' : 'Awaaz settings'}
+          >
+            <SpeakerIcon muted={muted} />
+          </button>
+        </div>
+
+        {sheetOpen && (
+          <>
+            <div className="wa-scrim" onClick={closeSheet} aria-hidden="true" />
+            <div className="wa-sheet" ref={sheetRef} role="dialog" aria-label="Awaaz">
+              <div className="wa-sheet-head">
+                <span className="wa-sheet-title">AWAAZ</span>
+                {muteButton}
+                <button
+                  className="wa-btn"
+                  type="button"
+                  onClick={closeSheet}
+                  aria-label="Sheet band karo"
+                >
+                  &#10005;
+                </button>
+              </div>
+              <div className="wa-sheet-row">{volumeSlider}</div>
+              <div className="wa-sheet-layers">{layerButtons}</div>
+            </div>
+          </>
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="wa">
       <div className="wa-titlebar">
         <span className="wa-titletext">CAFE RADIO</span>
-        <button
-          className="wa-mute"
-          type="button"
-          onClick={() => setMuted(!muted)}
-          aria-pressed={muted}
-          title={muted ? 'sab chalu karo' : 'sab band karo'}
-        >
-          {muted ? 'MUTED' : 'SOUND'}
-        </button>
+        {muteButton}
       </div>
 
       <div className="wa-display">
-        <Spectrum active={radio.playing && !muted} />
-        <div className="wa-marquee">
-          <span className={radio.playing ? 'wa-marquee-text' : undefined}>{radio.title}</span>
+        <div className="wa-now">
+          <Cover id={radio.trackId} size={40} />
+          <div className="wa-now-meta">
+            <Spectrum active={radio.playing && !muted} />
+            {title}
+          </div>
         </div>
+        {SPOTIFY_PLAYLIST_URL && (
+          <a className="wa-playlist" href={SPOTIFY_PLAYLIST_URL} target="_blank" rel="noreferrer noopener">
+            ye playlist Spotify pe
+          </a>
+        )}
       </div>
 
       <div className="wa-controls">
-        <button className="wa-btn" type="button" onClick={radio.prev} aria-label="Previous track">
-          &#9198;
-        </button>
-        <button
-          className="wa-btn"
-          type="button"
-          onClick={radio.toggle}
-          aria-label={radio.playing ? 'Pause' : 'Play'}
-        >
-          {radio.playing ? '⏸' : '▶'}
-        </button>
-        <button className="wa-btn" type="button" onClick={radio.next} aria-label="Next track">
-          &#9197;
-        </button>
-        <label className="wa-vol">
-          <span className="sr-only">Volume</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={radio.volume}
-            onChange={(e) => radio.setVolume(Number(e.target.value))}
-          />
-        </label>
+        {transport}
+        {volumeSlider}
       </div>
 
-      <div className="wa-layers">
-        {LAYERS.map((l) => (
-          <button
-            key={l.id}
-            className={`wa-layer${layers[l.id] ? ' wa-layer--on' : ''}`}
-            type="button"
-            onClick={() => toggleLayer(l.id)}
-            aria-pressed={layers[l.id]}
-          >
-            {l.label}
-          </button>
-        ))}
-      </div>
+      <div className="wa-layers">{layerButtons}</div>
     </div>
   )
 }

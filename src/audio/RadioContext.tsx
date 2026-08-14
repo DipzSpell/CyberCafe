@@ -20,7 +20,7 @@ import {
   type ReactNode,
 } from 'react'
 import { PLAYLIST, shuffle, type Track } from './playlist'
-import { isMuted, subscribeMute } from './engine'
+import { isMuted, subscribeCut, subscribeMute } from './engine'
 
 interface YTPlayer {
   loadVideoById(id: string): void
@@ -49,6 +49,8 @@ const WATCHDOG_MS = 6000
 
 interface RadioState {
   title: string
+  /** YouTube id of the current track — cover art is looked up by it */
+  trackId: string | null
   playing: boolean
   dead: boolean
   volume: number
@@ -210,11 +212,25 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => subscribeMute((m) => (m ? playerRef.current?.mute() : playerRef.current?.unMute())), [])
 
+  // 0:00 — the song stops mid-bar, same as everything else. The watchdog goes
+  // too, or a track that was still loading would "advance" onto a dead screen.
+  useEffect(
+    () =>
+      subscribeCut(() => {
+        clearWatchdog()
+        wantPlayRef.current = false
+        playerRef.current?.pauseVideo()
+        setPlaying(false)
+      }),
+    [],
+  )
+
   useEffect(() => () => clearWatchdog(), [])
 
   const value = useMemo<RadioState>(
     () => ({
       title: dead ? 'radio band ho gaya' : queue[index].title,
+      trackId: dead ? null : queue[index].id,
       playing,
       dead,
       volume,

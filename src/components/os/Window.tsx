@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { motion, useDragControls } from 'framer-motion'
+import { motion, useDragControls, useReducedMotion } from 'framer-motion'
 
 export interface WindowFrame {
   left: string
@@ -15,6 +15,8 @@ interface WindowProps {
   zIndex: number
   focused: boolean
   maximized: boolean
+  /** false on a phone, where full-screen is the only size a window has */
+  allowMaximize?: boolean
   dragArea: React.RefObject<HTMLDivElement>
   onFocus: () => void
   onClose: () => void
@@ -30,6 +32,7 @@ export default function Window({
   zIndex,
   focused,
   maximized,
+  allowMaximize = true,
   dragArea,
   onFocus,
   onClose,
@@ -38,6 +41,7 @@ export default function Window({
   children,
 }: WindowProps) {
   const dragControls = useDragControls()
+  const reduceMotion = useReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -51,7 +55,7 @@ export default function Window({
       dragConstraints={dragArea}
       dragElastic={0}
       dragMomentum={false}
-      initial={{ opacity: 0, scale: 0.96 }}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.12 }}
       role="group"
@@ -68,21 +72,23 @@ export default function Window({
           if ((e.target as HTMLElement).closest('.os-titlebtn')) return
           if (!maximized) dragControls.start(e)
         }}
-        onDoubleClick={onToggleMaximize}
+        onDoubleClick={allowMaximize ? onToggleMaximize : undefined}
       >
         {icon}
         <span className="os-title">{title}</span>
         <button className="os-titlebtn" type="button" aria-label={`Minimize ${title}`} onClick={onMinimize}>
           &#8212;
         </button>
-        <button
-          className="os-titlebtn"
-          type="button"
-          aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
-          onClick={onToggleMaximize}
-        >
-          &#9633;
-        </button>
+        {allowMaximize && (
+          <button
+            className="os-titlebtn"
+            type="button"
+            aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
+            onClick={onToggleMaximize}
+          >
+            &#9633;
+          </button>
+        )}
         <button
           className="os-titlebtn os-titlebtn--close"
           type="button"

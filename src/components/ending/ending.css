@@ -1,0 +1,266 @@
+/* ===== After the cut: a dead tube with a bill on it ===== */
+
+/* Everything here is sized in cqw against the tube (see `container-type` on
+   .crt-content), so the whole ending scales with the monitor instead of
+   overflowing a 4:3 box that is only ~250px tall on a phone. */
+
+.ending {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* the screen is off — not dark teal, off */
+  background: #000;
+  /* a safety net for very short tubes; a visible scrollbar inside a CRT would
+     give the whole thing away, so it stays hidden */
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 1.6cqw 3cqw;
+}
+
+.ending::-webkit-scrollbar {
+  display: none;
+}
+
+.ending-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, 3.4cqw, 22px);
+}
+
+.ending-headline {
+  font-family: VT323, Silkscreen, monospace;
+  font-size: clamp(27px, 9cqw, 62px);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em; /* balance the trailing letter-space */
+  color: theme(colors.phosphor);
+  text-shadow: 0 0 14px rgba(143, 227, 196, 0.32);
+}
+
+/* --- The bill: thermal roll, torn off, dropped on the dead glass --- */
+
+.bill {
+  /* torn edges are a clip-path, so the shadow has to be a filter */
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.9)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
+  transform: rotate(-2.4deg);
+}
+
+.bill-paper {
+  position: relative;
+  width: clamp(178px, 36cqw, 244px);
+  padding: clamp(7px, 3.2cqw, 20px) clamp(11px, 4.4cqw, 26px) clamp(7px, 3.6cqw, 22px);
+  background-color: theme(colors.cabinet);
+  background-image:
+    /* dirty printhead: faint horizontal banding down the roll */
+    repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.012) 0px,
+      rgba(0, 0, 0, 0.012) 1px,
+      transparent 1px,
+      transparent 13px
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.5));
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: clamp(9px, 1.95cqw, 13px);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.8);
+  text-align: center;
+  /* torn top and bottom, ragged rather than perforated — this was ripped off
+     the roll against the counter edge */
+  clip-path: polygon(
+    0 3px,
+    6% 0,
+    12% 4px,
+    18% 1px,
+    24% 5px,
+    31% 2px,
+    37% 5px,
+    43% 0,
+    50% 4px,
+    56% 1px,
+    62% 5px,
+    69% 2px,
+    75% 4px,
+    81% 0,
+    87% 4px,
+    94% 1px,
+    100% 4px,
+    100% calc(100% - 4px),
+    94% calc(100% - 1px),
+    87% calc(100% - 5px),
+    81% calc(100% - 2px),
+    75% calc(100% - 5px),
+    69% 100%,
+    62% calc(100% - 4px),
+    56% calc(100% - 1px),
+    50% calc(100% - 5px),
+    43% calc(100% - 2px),
+    37% calc(100% - 4px),
+    31% 100%,
+    24% calc(100% - 4px),
+    18% calc(100% - 1px),
+    12% calc(100% - 5px),
+    6% calc(100% - 2px),
+    0 calc(100% - 4px)
+  );
+}
+
+/* thermal print gives out at the edges, and hardest at the end of the roll */
+.bill-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(236, 231, 218, 0.75),
+      transparent 11%,
+      transparent 86%,
+      rgba(236, 231, 218, 0.85)
+    ),
+    linear-gradient(
+      180deg,
+      rgba(236, 231, 218, 0.6),
+      transparent 8%,
+      transparent 80%,
+      rgba(236, 231, 218, 0.9)
+    );
+}
+
+.bill-head {
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+}
+
+.bill-sub {
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  opacity: 0.75;
+}
+
+/* date and time, the way a counter machine prints it */
+.bill-stamp {
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+
+.bill-rule {
+  margin: 0.4em 0;
+  border-top: 1px dashed rgba(0, 0, 0, 0.42);
+}
+
+.bill-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  text-align: left;
+}
+
+.bill-row dd {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bill-row--total {
+  font-weight: 700;
+}
+
+.bill-foot {
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  opacity: 0.7;
+}
+
+/* --- The only two things left to do --- */
+
+.ending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.2cqw;
+}
+
+/* TIME KHATAM is the hero of this screen. The actions sit well under it — you
+   should read the headline, then the bill, then notice there is something to
+   press. */
+.ending-btn {
+  font-family: VT323, Silkscreen, monospace;
+  font-size: clamp(14px, 3.1cqw, 22px);
+  line-height: 1.15;
+  letter-spacing: 0.07em;
+  padding: 0.15em 0.9em 0.25em;
+  color: rgba(143, 227, 196, 0.5);
+  background: transparent;
+  border: 1px solid rgba(143, 227, 196, 0.24);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    color 120ms ease-out,
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.ending-btn:hover {
+  color: theme(colors.phosphor);
+  border-color: rgba(143, 227, 196, 0.7);
+  background: rgba(143, 227, 196, 0.08);
+}
+
+.ending-btn:active {
+  transform: translateY(1px);
+}
+
+/* the one that costs money, stamped like the register button was — still the
+   brighter of the two, but no longer competing with the headline */
+.ending-btn--pay {
+  color: rgba(143, 227, 196, 0.72);
+  border: 2px double rgba(143, 227, 196, 0.42);
+  text-shadow: none;
+}
+
+.ending-btn--pay:hover {
+  color: theme(colors.phosphor);
+  border-color: rgba(143, 227, 196, 0.75);
+}
+
+/* quieter than the actions, which are already quiet */
+.ending-playlist {
+  font-family: VT323, Silkscreen, monospace;
+  font-size: clamp(11px, 2.3cqw, 16px);
+  letter-spacing: 0.05em;
+  color: rgba(143, 227, 196, 0.35);
+  text-decoration: none;
+}
+
+.ending-playlist:hover {
+  color: rgba(143, 227, 196, 0.7);
+  text-decoration: underline;
+}
+
+/* On a phone the tube is only ~230px tall and the type has already hit its
+   legibility floor, so the last of the room has to come out of the leading. */
+@container (max-height: 270px) {
+  .bill-paper {
+    line-height: 1.38;
+  }
+
+  .ending-headline {
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+  }
+}

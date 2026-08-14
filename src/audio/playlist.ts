@@ -12,6 +12,13 @@ export interface Track {
   title: string
 }
 
+/**
+ * Paste the playlist URL here and the quiet "ye playlist Spotify pe" links
+ * appear on the radio and on the bill. Left empty they are not rendered at
+ * all — a dead outbound link is worse than none.
+ */
+export const SPOTIFY_PLAYLIST_URL = ''
+
 export const PLAYLIST: Track[] = [
   { id: '-LESbtPT8uw', title: 'Kaho Naa Pyaar Hai — Udit Narayan, Alka Yagnik' },
   { id: 'g0eO74UmRBs', title: 'Kal Ho Naa Ho — Sonu Nigam' },

@@ -114,6 +114,62 @@ export function SmileyIcon() {
   )
 }
 
+/* Stands in for cover art that has not been dropped into /public/covers yet */
+export function MusicNoteIcon() {
+  return (
+    <PixelGrid
+      palette={{ p: '#8FE3C4', d: 'rgba(143,227,196,0.45)' }}
+      rows={[
+        '................',
+        '.....pppppppp...',
+        '.....pppppppp...',
+        '.....pdddddpp...',
+        '.....pd....pp...',
+        '.....pd....pp...',
+        '.....pd....dd...',
+        '.....pd.........',
+        '.....pd.........',
+        '..ppppd...ppp...',
+        '.pppppd..ppppp..',
+        'ppppppd.pppppp..',
+        'pppppp...pppp...',
+        '.pppp...........',
+        '................',
+        '................',
+      ]}
+    />
+  )
+}
+
+/**
+ * Speaker — the phone dock's one-tap door to everything the desktop widget
+ * shows inline. Stroked rather than pixel-gridded so it inherits the button's
+ * colour and reads at 18px, the size the other transport glyphs sit at.
+ */
+export function SpeakerIcon({ muted = false }: { muted?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      aria-hidden="true"
+    >
+      <path d="M4 6.4h2.2L9.4 3.4v9.2L6.2 9.6H4z" fill="currentColor" strokeLinejoin="round" />
+      {muted ? (
+        <path d="M11.6 6l3.2 4M14.8 6l-3.2 4" strokeLinecap="round" />
+      ) : (
+        <>
+          <path d="M11.7 6.3a2.9 2.9 0 0 1 0 3.4" strokeLinecap="round" />
+          <path d="M13.6 4.7a5.4 5.4 0 0 1 0 6.6" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  )
+}
+
 /* A manila folder, the second one */
 export function FolderIcon() {
   return (

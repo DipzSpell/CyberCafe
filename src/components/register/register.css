@@ -1,18 +1,110 @@
-/* ===== Entry register: a physical paper card in front of the dark monitor ===== */
+/* ===== Entry register: a paper card lying on the glass, inside the tube =====
+
+   Everything here is sized in cqw against the screen (see `container-type` on
+   .crt-content), exactly as the ending is. The register is clipped by the tube,
+   so it must scale with it — a card sized in vw would run off a 262px-tall
+   phone screen and out through the bezel. */
 
 .register-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+  display: flex;
+  /* Heavier at the foot than the head: this lifts the stack off centre so the
+     ₹20 button has air beneath it instead of sitting on the bezel. */
+  padding: 3cqw 3.6cqw 6cqw;
+  /* last-resort safety net. If a font loads late and the stack still outgrows
+     the tube, it scrolls — it never hides the button. */
+  overflow: auto;
+  scrollbar-width: none;
 }
+
+.register-overlay::-webkit-scrollbar {
+  display: none;
+}
+
+/* `margin: auto` rather than `justify-content: center` — centred the same way,
+   but if the content ever does overflow, both edges stay reachable instead of
+   the top becoming unscrollable. */
+.register-stack {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, 2.2cqw, 16px);
+  width: 100%;
+}
+
+/* --- The board on the wall above the counter --- */
+
+.register-board {
+  flex-shrink: 0;
+  position: relative;
+  padding: clamp(3px, 1.5cqw, 11px) clamp(10px, 5cqw, 34px) clamp(4px, 1.9cqw, 13px);
+  border-radius: 2px;
+  /* painted tin: a warm panel with the light falling across it */
+  background-color: theme(colors.bill-red);
+  background-image: linear-gradient(
+    172deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(0, 0, 0, 0.12) 72%,
+    rgba(0, 0, 0, 0.26) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+    0 4px 10px rgba(0, 0, 0, 0.6);
+  /* hung, not mounted */
+  transform: rotate(-0.7deg);
+  /* years of cigarette smoke and one dim tubelight */
+  filter: blur(0.25px) saturate(0.88);
+}
+
+.register-board-text {
+  font-family: Khand, 'Baloo Bhai 2', sans-serif;
+  font-weight: 700;
+  font-size: clamp(19px, 8.4cqw, 58px);
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: theme(colors.cabinet);
+  /* hand-painted: a hard shadow under every stroke, the way sign painters
+     outline letters so they read from across the road */
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* the two nails it hangs off */
+.register-board::before,
+.register-board::after {
+  content: '';
+  position: absolute;
+  top: clamp(2px, 0.9cqw, 6px);
+  width: clamp(2px, 0.7cqw, 5px);
+  height: clamp(2px, 0.7cqw, 5px);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.register-board::before {
+  left: clamp(4px, 1.8cqw, 12px);
+}
+
+.register-board::after {
+  right: clamp(4px, 1.8cqw, 12px);
+}
+
+/* --- The card --- */
 
 .register-card {
   position: relative;
-  width: min(88vw, 430px);
-  padding: 22px 26px 26px 54px;
+  flex-shrink: 0;
+  width: min(88cqw, 430px);
+  padding: clamp(6px, 3cqw, 22px) clamp(8px, 3.6cqw, 26px) clamp(7px, 3.4cqw, 26px)
+    clamp(20px, 8cqw, 54px);
   border-radius: 3px;
   /* aged ledger paper: white pulled toward the cabinet beige */
   background-color: #fff;
@@ -36,7 +128,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 40px;
+  left: clamp(16px, 6.2cqw, 40px);
   width: 2px;
   background: rgba(193, 53, 42, 0.35);
   pointer-events: none;
@@ -53,41 +145,133 @@
 }
 
 .register-title {
-  font-size: clamp(26px, 6vw, 32px);
+  font-size: clamp(13px, 5cqw, 32px);
   font-weight: 600;
   text-align: center;
   letter-spacing: 0.05em;
   border-bottom: 2px solid rgba(27, 58, 107, 0.45);
-  padding-bottom: 4px;
-  margin-bottom: 6px;
+  padding-bottom: clamp(1px, 0.6cqw, 4px);
+  margin-bottom: clamp(2px, 0.9cqw, 6px);
 }
 
 .register-row {
+  position: relative;
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  border-bottom: 1px solid rgba(27, 58, 107, 0.28);
-  min-height: 44px;
+  gap: clamp(5px, 1.6cqw, 10px);
+  min-height: clamp(21px, 6.2cqw, 44px);
+}
+
+/* The ruled line is drawn, not bordered. Focus presses harder on it — a
+   thicker, darker rule — and an absolutely positioned line can grow upward
+   without moving a single pixel of the row. */
+.register-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(27, 58, 107, 0.28);
+  transition:
+    height 110ms ease-out,
+    background-color 110ms ease-out;
+}
+
+.register-row:focus-within::after {
+  height: 3px;
+  background: theme(colors.register-ink);
 }
 
 .register-label {
   flex-shrink: 0;
-  width: 108px;
-  font-size: clamp(18px, 4.4vw, 21px);
+  width: clamp(58px, 22cqw, 108px);
+  font-size: clamp(11px, 3.6cqw, 21px);
   color: rgba(27, 58, 107, 0.7);
 }
 
 .register-value,
+.register-field,
 .register-input {
   flex: 1;
   min-width: 0;
   font-family: inherit;
-  font-size: clamp(21px, 5vw, 25px);
+  font-size: clamp(13px, 4.2cqw, 25px);
   font-weight: 600;
   color: theme(colors.register-ink);
   background: transparent;
   border: 0;
   padding: 0;
+}
+
+/* This is a pen on paper, not a form control. The browser's focus ring is
+   removed only because the ruled line and the nib below replace it with
+   something louder — see .register-row:focus-within::after. */
+.register-input {
+  width: 100%;
+  border-radius: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  /* iOS draws an inset shadow on inputs; on ledger paper it reads as a box */
+  box-shadow: none;
+  /* the nib is the caret now */
+  caret-color: transparent;
+}
+
+.register-input:focus,
+.register-input:focus-visible {
+  outline: none;
+}
+
+.register-field {
+  position: relative;
+}
+
+/* The nib rides on an invisible copy of the value: same font, same metrics, so
+   it lands exactly where the caret would without measuring anything. */
+.register-caret {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  font: inherit;
+}
+
+.register-ghost {
+  visibility: hidden;
+  white-space: pre;
+  /* once the value is longer than the field, the input scrolls and the caret
+     lives at the right edge — so the ghost stops there too */
+  max-width: calc(100% - 0.34em);
+  overflow: hidden;
+}
+
+.register-nib {
+  flex-shrink: 0;
+  width: 0.3em;
+  height: 1.04em;
+  background: theme(colors.register-ink);
+  /* a nib's chisel edge: broad where it meets the paper, drawn down to a
+     point, slanted with the handwriting */
+  clip-path: polygon(30% 0, 100% 0, 68% 100%, 40% 100%);
+}
+
+.register-row:not(:focus-within) .register-nib {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .register-nib {
+    animation: register-nib-blink 1.06s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes register-nib-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .register-input::placeholder {
@@ -107,29 +291,23 @@
   opacity: 1;
 }
 
-/* trailing empty ruled lines — the ledger continues without you */
-.register-ruling {
-  border-bottom: 1px solid rgba(27, 58, 107, 0.28);
-  height: 34px;
-}
-
 .register-actions {
   display: flex;
   justify-content: center;
-  padding-top: 22px;
+  padding-top: clamp(6px, 2.8cqw, 20px);
 }
 
 /* the ₹20 button, stamped in bill-red ink */
 .register-stamp {
   font-family: inherit;
-  font-size: clamp(22px, 5vw, 26px);
+  font-size: clamp(13px, 4.2cqw, 26px);
   font-weight: 600;
   line-height: 1.2;
   color: theme(colors.bill-red);
   background: transparent;
   border: 3px double rgba(193, 53, 42, 0.8);
   border-radius: 6px;
-  padding: 3px 22px 5px;
+  padding: clamp(2px, 0.6cqw, 3px) clamp(10px, 3.5cqw, 22px) clamp(3px, 0.9cqw, 5px);
   transform: rotate(1.2deg);
   cursor: pointer;
 }
