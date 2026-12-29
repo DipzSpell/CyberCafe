@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { hasAsset } from '../../assets'
 import { useRadio } from '../../audio/RadioContext'
 import { isMuted, setMuted, subscribeMute } from '../../audio/engine'
 import { LAYERS, isLayerEnabled, setLayerEnabled, type LayerId } from '../../audio/ambience'
@@ -20,7 +21,7 @@ function Cover({ id, size }: { id: string | null; size: number }) {
   useEffect(() => setFailed(false), [id])
 
   const style = { width: size, height: size }
-  if (!id || failed)
+  if (!id || failed || !hasAsset(`/covers/${id}.jpg`))
     return (
       <span className="wa-cover wa-cover--empty" style={style} aria-hidden="true">
         <MusicNoteIcon />

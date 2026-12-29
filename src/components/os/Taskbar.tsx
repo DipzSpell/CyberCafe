@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import StartMenu, { type StartEntry } from './StartMenu'
 
 export interface TaskEntry {
   id: string
@@ -10,6 +11,8 @@ export interface TaskEntry {
 interface TaskbarProps {
   tasks: TaskEntry[]
   onTaskClick: (id: string) => void
+  apps: StartEntry[]
+  onLaunch: (id: string) => void
 }
 
 function useClock() {
@@ -21,12 +24,35 @@ function useClock() {
   return time.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 }
 
-export default function Taskbar({ tasks, onTaskClick }: TaskbarProps) {
+export default function Taskbar({ tasks, onTaskClick, apps, onLaunch }: TaskbarProps) {
   const clock = useClock()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const startRef = useRef<HTMLButtonElement>(null)
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false)
+    startRef.current?.focus()
+  }, [])
 
   return (
     <div className="os-taskbar">
-      <button className="os-start" type="button">
+      {menuOpen && (
+        <StartMenu
+          entries={apps}
+          onPick={(id) => {
+            closeMenu()
+            onLaunch(id)
+          }}
+          onClose={closeMenu}
+        />
+      )}
+      <button
+        ref={startRef}
+        className={`os-start${menuOpen ? ' os-start--open' : ''}`}
+        type="button"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((o) => !o)}
+      >
         start
       </button>
       <div className="os-tasks">

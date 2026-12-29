@@ -51,7 +51,8 @@ export function ensureAudio(): AudioContext {
     keys.gain.value = 0.5
     keys.connect(master)
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  // not just 'suspended': iOS parks it as 'interrupted' after a call or a lock
+  if (ctx.state !== 'running') void ctx.resume()
   return ctx
 }
 

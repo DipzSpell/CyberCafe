@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { hasAsset } from '../../assets'
 import './room.css'
 
 /**
@@ -166,7 +167,7 @@ function GameZone() {
 
 export default function Room() {
   // optional: a real photo of a cafe wall. Absent, the painted wall carries it
-  const [photo, setPhoto] = useState(true)
+  const [photo, setPhoto] = useState(() => hasAsset('/bg.avif'))
 
   return (
     <div className="room" aria-hidden="true">

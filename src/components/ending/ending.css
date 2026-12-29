@@ -10,8 +10,9 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  /* centred by the child's auto margins: justify-content would push the top of
+     a too-tall bill out of reach */
   align-items: center;
-  justify-content: center;
   /* the screen is off — not dark teal, off */
   background: #000;
   /* a safety net for very short tubes; a visible scrollbar inside a CRT would
@@ -26,6 +27,7 @@
 }
 
 .ending-inner {
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -262,5 +264,44 @@
   .ending-headline {
     letter-spacing: 0.1em;
     text-indent: 0.1em;
+  }
+}
+
+/* the narrowest phones: 200px of glass for all of it */
+@container (max-height: 240px) {
+  .ending {
+    padding: 2px 6px;
+  }
+
+  .ending-inner {
+    gap: 3px;
+  }
+
+  .ending-headline {
+    font-size: 22px;
+  }
+
+  .bill-paper {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 8px;
+    line-height: 1.25;
+  }
+
+  .bill-rule {
+    margin: 0.2em 0;
+  }
+
+  .ending-actions {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .ending-btn {
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 }

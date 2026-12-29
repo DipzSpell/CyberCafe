@@ -5,6 +5,7 @@
  * pool. If none of the files exist, the scheduler quietly stops.
  */
 
+import { hasAsset } from '../assets'
 import { ensureAudio, sfxBus } from './engine'
 
 const POOL = [
@@ -17,15 +18,18 @@ const POOL = [
 const MIN_GAP_MS = 20_000
 const MAX_GAP_MS = 45_000
 
-const buffers: AudioBuffer[] = []
+const buffers = new Map<string, AudioBuffer>()
 let timer: number | undefined
 let started = false
+/** Bumped on stop, so a load finishing after 0:00 cannot start the timer. */
+let run = 0
 
 async function loadInto(ac: AudioContext, url: string): Promise<void> {
+  if (buffers.has(url) || !hasAsset(url)) return
   try {
     const res = await fetch(url)
     if (!res.ok) return
-    buffers.push(await ac.decodeAudioData(await res.arrayBuffer()))
+    buffers.set(url, await ac.decodeAudioData(await res.arrayBuffer()))
   } catch {
     // absent or undecodable — just not in the pool
   }
@@ -37,10 +41,11 @@ function scheduleNext(): void {
 }
 
 function fire(): void {
-  if (!buffers.length) return // nothing loaded; stop scheduling
+  if (!buffers.size) return // nothing loaded; stop scheduling
   const ac = ensureAudio()
   const source = ac.createBufferSource()
-  source.buffer = buffers[Math.floor(Math.random() * buffers.length)]
+  const pool = [...buffers.values()]
+  source.buffer = pool[Math.floor(Math.random() * pool.length)]
   source.connect(sfxBus())
   source.start()
   scheduleNext()
@@ -51,12 +56,14 @@ export function startSfx(): void {
   if (started) return
   started = true
   const ac = ensureAudio()
+  const thisRun = run
   void Promise.all(POOL.map((url) => loadInto(ac, url))).then(() => {
-    if (buffers.length) scheduleNext()
+    if (thisRun === run && buffers.size) scheduleNext()
   })
 }
 
 export function stopSfx(): void {
   window.clearTimeout(timer)
+  run += 1
   started = false
 }

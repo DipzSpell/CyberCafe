@@ -1,8 +1,8 @@
 # Ambience files
 
-Drop the eight files below into this folder. Any file that is missing is simply
-skipped at runtime — the app never errors, that layer is just silent. So you can
-add them one at a time and hear the room fill in.
+All of these are optional. Until a loop's file exists, `src/audio/synth.ts` plays
+a synthesized stand-in; a missing one-shot is skipped. A file you drop in here
+replaces the stand-in, so you can add them one at a time.
 
 **Specs for all:** mono, 64 kbps mp3, **under 100 KB** (~12s max at that bitrate).
 mp3 for universal Safari support.

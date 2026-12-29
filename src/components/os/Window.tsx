@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { motion, useDragControls, useReducedMotion } from 'framer-motion'
 
 export interface WindowFrame {
@@ -44,6 +44,11 @@ export default function Window({
   const reduceMotion = useReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
 
+  // take the keyboard when opened, so Escape and Tab act on this window
+  useEffect(() => {
+    rootRef.current?.focus({ preventScroll: true })
+  }, [])
+
   return (
     <motion.div
       ref={rootRef}
@@ -59,6 +64,7 @@ export default function Window({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.12 }}
       role="group"
+      tabIndex={-1}
       aria-label={title}
       onPointerDownCapture={onFocus}
       onKeyDown={(e) => {
@@ -72,7 +78,11 @@ export default function Window({
           if ((e.target as HTMLElement).closest('.os-titlebtn')) return
           if (!maximized) dragControls.start(e)
         }}
-        onDoubleClick={allowMaximize ? onToggleMaximize : undefined}
+        onDoubleClick={(e) => {
+          // two quick clicks on a button are two clicks, not a maximise
+          if ((e.target as HTMLElement).closest('.os-titlebtn')) return
+          if (allowMaximize) onToggleMaximize()
+        }}
       >
         {icon}
         <span className="os-title">{title}</span>

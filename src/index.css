@@ -10,7 +10,14 @@
   }
 
   body {
-    @apply bg-cabinet font-chrome text-register-ink antialiased;
+    @apply bg-firozi font-chrome text-register-ink antialiased;
+    /* no rubber-banding past the edges of the room */
+    overscroll-behavior: none;
+  }
+
+  /* tapping next, next, next is not a request to zoom */
+  button {
+    touch-action: manipulation;
   }
 
   /* Quality floor: visible focus everywhere, no exceptions */

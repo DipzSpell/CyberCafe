@@ -95,6 +95,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const wantPlayRef = useRef(false)
   const watchdogRef = useRef<number>()
   const failuresRef = useRef(0)
+  /** Has any track played yet? Until one has, silence means autoplay was refused. */
+  const playedRef = useRef(false)
 
   const [queue] = useState<Track[]>(() => shuffle(PLAYLIST))
   const indexRef = useRef(0)
@@ -120,9 +122,14 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
     clearWatchdog()
     watchdogRef.current = window.setTimeout(() => {
-      // never reached PLAYING and isn't buffering → treat as blocked, move on
       const state = playerRef.current?.getPlayerState()
-      if (state !== PLAYING && state !== BUFFERING) advanceRef.current(1)
+      if (state === PLAYING || state === BUFFERING) return
+      // The browser refused to autoplay, as phones do. The track is fine and
+      // so are the rest: wait for a tap on play instead of burning through them.
+      // Still wanted, though — on a slow line it may yet start by itself.
+      if (!playedRef.current) return
+      // played before, will not now → a dead video, move on
+      advanceRef.current(1)
     }, WATCHDOG_MS)
   }, [queue])
 
@@ -172,6 +179,12 @@ export function RadioProvider({ children }: { children: ReactNode }) {
           onStateChange: (e: { data: number }) => {
             if (e.data === PLAYING) {
               clearWatchdog()
+              // paused, or time ran out, while this was still loading
+              if (!wantPlayRef.current) {
+                playerRef.current?.pauseVideo()
+                return
+              }
+              playedRef.current = true
               failuresRef.current = 0
               setPlaying(true)
             } else {
@@ -188,6 +201,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback(() => {
     wantPlayRef.current = true
+    failuresRef.current = 0
+    setDead(false)
     prepare()
     const player = playerRef.current
     if (player) loadCurrent() // ready already; play inside the gesture
@@ -195,15 +210,29 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback(() => {
     const player = playerRef.current
-    if (!player || dead) return
+    if (!player) return
     if (playing) {
-      player.pauseVideo()
+      clearWatchdog()
       wantPlayRef.current = false
+      player.pauseVideo()
+    } else if (dead) {
+      start() // the network may be back; give the whole list another go
     } else {
       wantPlayRef.current = true
       player.playVideo()
     }
-  }, [playing, dead])
+  }, [playing, dead, start])
+
+  /** ⏮ ⏭ — asking for a track is asking to hear it. */
+  const skip = useCallback(
+    (delta: number) => {
+      wantPlayRef.current = true
+      failuresRef.current = 0
+      setDead(false)
+      advance(delta, false)
+    },
+    [advance],
+  )
 
   const setVolume = useCallback((v: number) => {
     setVolumeState(v)
@@ -238,11 +267,11 @@ export function RadioProvider({ children }: { children: ReactNode }) {
       prepare,
       start,
       toggle,
-      next: () => advance(1, false),
-      prev: () => advance(-1, false),
+      next: () => skip(1),
+      prev: () => skip(-1),
       setVolume,
     }),
-    [dead, queue, index, playing, volume, prepare, start, toggle, advance, setVolume],
+    [dead, queue, index, playing, volume, prepare, start, toggle, skip, setVolume],
   )
 
   return (

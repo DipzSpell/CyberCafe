@@ -33,19 +33,19 @@ const DEFS: Record<WindowId, WindowDef> = {
   orkut: {
     title: 'Orkut',
     icon: () => <HeartIcon />,
-    frame: { left: '8%', top: '5%', width: '76%', height: '82%' },
+    frame: { left: '8%', top: 'max(var(--os-top), 5%)', width: '76%', height: '82%' },
     content: () => <Orkut />,
   },
   cs: {
     title: 'Counter-Strike 1.6',
     icon: () => <CrosshairIcon />,
-    frame: { left: '12%', top: '10%', width: '72%', height: '70%' },
+    frame: { left: '12%', top: 'max(var(--os-top), 10%)', width: '72%', height: '70%' },
     content: () => <CounterStrike />,
   },
   yahoo: {
     title: 'Yahoo! Messenger',
     icon: () => <SmileyIcon />,
-    frame: { left: '48%', top: '6%', width: '44%', height: '80%' },
+    frame: { left: '48%', top: 'max(var(--os-top), 6%)', width: '44%', height: '80%' },
     content: () => <YahooMessenger />,
   },
   folder: {
@@ -61,7 +61,7 @@ const IDS = Object.keys(DEFS) as WindowId[]
 const closedWin: WinState = { open: false, minimized: false, maximized: false, z: 0 }
 
 export default function Desktop() {
-  const desktopRef = useRef<HTMLDivElement>(null)
+  const workAreaRef = useRef<HTMLDivElement>(null)
   // a 350px-wide tube has no room for a 76%-wide floating window, and dragging
   // one with a thumb inside a CRT is a worse toy than it sounds
   const handheld = useIsHandheld()
@@ -73,7 +73,8 @@ export default function Desktop() {
     folder: closedWin,
   })
 
-  const topZ = Math.max(...IDS.map((id) => wins[id].z))
+  // the front window is the front one you can see, not one you just minimised
+  const topZ = Math.max(...IDS.map((id) => (wins[id].minimized ? 0 : wins[id].z)))
 
   function update(id: WindowId, patch: Partial<WinState>) {
     setWins((w) => ({ ...w, [id]: { ...w[id], ...patch } }))
@@ -98,8 +99,10 @@ export default function Desktop() {
   }
 
   return (
-    <div className="os-desktop" ref={desktopRef}>
+    <div className="os-desktop">
       <Wallpaper />
+      {/* where a window may be dragged: clear of the readout and the taskbar */}
+      <div className="os-workarea" ref={workAreaRef} />
       <div className="os-icons">
         {IDS.map((id) => (
           <DesktopIcon
@@ -120,7 +123,7 @@ export default function Desktop() {
           focused={wins[id].z === topZ}
           maximized={wins[id].maximized || handheld}
           allowMaximize={!handheld}
-          dragArea={desktopRef}
+          dragArea={workAreaRef}
           onFocus={() => focusWindow(id)}
           onClose={() => closeWindow(id)}
           onMinimize={() => minimizeWindow(id)}
@@ -143,6 +146,8 @@ export default function Desktop() {
           focused: wins[id].z === topZ,
         }))}
         onTaskClick={(id) => taskClick(id as WindowId)}
+        apps={IDS.map((id) => ({ id, title: DEFS[id].title, icon: DEFS[id].icon() }))}
+        onLaunch={(id) => openWindow(id as WindowId)}
       />
     </div>
   )

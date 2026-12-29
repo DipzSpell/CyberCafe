@@ -2,12 +2,13 @@
  * The ambience bed: four seamless loops running continuously, each with its own
  * gain so it can be toggled without stopping the source.
  *
- * Files live in /public/sfx/ and are supplied separately. A missing or
- * undecodable file makes that one layer silent — never an error, never a
- * console warning. The room simply has one fewer sound in it.
+ * Files live in /public/sfx/ and are supplied separately. Where one is missing
+ * or undecodable, a synthesized stand-in plays instead — never an error.
  */
 
+import { hasAsset } from '../assets'
 import { ambienceBus, ensureAudio } from './engine'
+import { synthLayer } from './synth'
 
 export type LayerId = 'hum' | 'fan' | 'keyboard' | 'chatter'
 
@@ -34,8 +35,11 @@ interface RunningLayer {
 const running = new Map<LayerId, RunningLayer>()
 const enabled = new Map<LayerId, boolean>(LAYERS.map((l) => [l.id, true]))
 let started = false
+/** Bumped on stop, so a file still loading at 0:00 cannot start afterwards. */
+let run = 0
 
 async function loadBuffer(ac: AudioContext, url: string): Promise<AudioBuffer | null> {
+  if (!hasAsset(url)) return null
   try {
     const res = await fetch(url)
     if (!res.ok) return null
@@ -51,10 +55,12 @@ export function startAmbience(): void {
   started = true
   const ac = ensureAudio()
   const bus = ambienceBus()
+  const thisRun = run
 
   for (const layer of LAYERS) {
-    void loadBuffer(ac, layer.file).then((buffer) => {
-      if (!buffer) return // file absent — this layer stays silent
+    void loadBuffer(ac, layer.file).then(async (file) => {
+      const buffer = file ?? (await synthLayer(ac, layer.id))
+      if (thisRun !== run) return
       const gain = ac.createGain()
       gain.gain.value = enabled.get(layer.id) ? 1 : 0
       gain.connect(bus)
@@ -85,6 +91,7 @@ export function stopAmbience(): void {
     gain.disconnect()
   })
   running.clear()
+  run += 1
   started = false
 }
 

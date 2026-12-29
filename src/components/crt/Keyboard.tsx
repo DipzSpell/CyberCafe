@@ -123,6 +123,8 @@ export default function Keyboard() {
     // on-screen keyboards fire `input` with no keydown — flash something
     // plausible so the keyboard still feels alive on a phone
     const onInput = (e: Event) => {
+      // the volume slider fires `input` too, but only typing has an inputType
+      if (!(e as InputEvent).inputType) return
       if (Date.now() - lastKeydown.current < 300) return // a real key did this
       const data = (e as InputEvent).data
       const type = (e as InputEvent).inputType

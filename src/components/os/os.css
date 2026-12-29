@@ -9,8 +9,9 @@
      has to redefine the numbers. */
   --os-taskbar-h: 30px;
   --os-dock-h: 0px;
-  /* strip kept clear at the top of the glass for the billing readout */
-  --os-top: 0px;
+  /* strip kept clear at the top of the glass for the billing readout: a
+     maximised window's buttons used to sit underneath it */
+  --os-top: 32px;
   --os-bottom: calc(var(--os-taskbar-h) + var(--os-dock-h));
   background-color: #6fb4f5;
   font-family: Tahoma, Verdana, sans-serif;
@@ -23,6 +24,12 @@
   height: 100%;
 }
 
+.os-workarea {
+  position: absolute;
+  inset: var(--os-top) 0 var(--os-bottom);
+  pointer-events: none;
+}
+
 /* --- Desktop icons --- */
 
 .os-icons {
@@ -31,7 +38,10 @@
   left: 3%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  /* a short tube starts a second column rather than run under the taskbar */
+  flex-wrap: wrap;
+  gap: min(10px, 1.6cqh);
+  max-height: calc(96% - var(--os-bottom) - 4px);
 }
 
 .os-icon {
@@ -82,6 +92,7 @@
   box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.45);
   padding: 0 3px 3px;
   min-width: 180px;
+  max-height: calc(100% - var(--os-top) - var(--os-bottom));
 }
 
 .os-window--max {
@@ -162,6 +173,8 @@
   border-top: 0;
   font-size: 11px;
   color: rgba(0, 0, 0, 0.85);
+  /* a twenty-letter naam with no spaces in it */
+  overflow-wrap: anywhere;
 }
 
 /* --- Taskbar --- */
@@ -202,6 +215,64 @@
   border-right: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 0 8px 8px 0;
   cursor: pointer;
+}
+
+.os-start--open {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1));
+}
+
+.os-startmenu {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 178px;
+  padding: 2px;
+  background: #fff;
+  border: 2px solid theme(colors.xp-blue);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 3px -2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.os-startmenu-user {
+  margin: -2px -2px 2px;
+  padding: 5px 9px 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, #4f8cf0, theme(colors.xp-blue));
+  border-bottom: 2px solid theme(colors.genda);
+}
+
+.os-startmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 7px;
+  font-size: 11px;
+  text-align: left;
+  color: rgba(0, 0, 0, 0.85);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.os-startmenu-item svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.os-startmenu-item:hover,
+.os-startmenu-item:focus-visible {
+  color: #fff;
+  background: theme(colors.xp-blue);
+  outline: none;
 }
 
 .os-start:active {
@@ -1016,6 +1087,49 @@
 .wa-sheet-layers .wa-layer {
   font-size: 10px;
   padding: 8px 4px;
+}
+
+/* focused by script, not by Tab: the blue titlebar already says which is front */
+.os-window:focus {
+  outline: none;
+}
+
+/* --- A finger on a desktop-sized layout: tablets ------------------------- */
+
+@media (pointer: coarse) {
+  .os-titlebar {
+    height: 32px;
+  }
+
+  .os-titlebtn {
+    width: 32px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .os-btn,
+  .os-bhaiya-actions .os-btn {
+    padding: 9px 18px;
+  }
+
+  .os-bhaiya-titlebar {
+    height: 30px;
+  }
+
+  .wa-btn {
+    width: 30px;
+    height: 26px;
+  }
+
+  .wa-layer,
+  .wa-mute {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .os-startmenu-item {
+    min-height: 36px;
+  }
 }
 
 /* --- Phone: full-screen apps, docked radio, one-thumb reach ---------------
