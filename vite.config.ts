@@ -18,7 +18,10 @@ export default defineConfig(({ mode, command }) => {
       : null
 
   return {
-    define: { __PUBLIC_FILES__: JSON.stringify(publicFiles) },
+    define: {
+      __PUBLIC_FILES__: JSON.stringify(publicFiles),
+      __ON_VERCEL__: JSON.stringify(!!process.env.VERCEL),
+    },
     plugins: [
       react(),
       {

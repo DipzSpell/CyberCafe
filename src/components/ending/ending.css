@@ -356,3 +356,87 @@
     }
   }
 }
+
+/* --- The bill as a photo: held up in front of everything ----------------- */
+
+.billshot {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.billshot::backdrop {
+  background: transparent;
+}
+
+.billshot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  /* the dark around the photo closes it; what is on top of it does not */
+  pointer-events: none;
+}
+
+.billshot-inner > * {
+  pointer-events: auto;
+}
+
+.billshot-img {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+
+.billshot-hint {
+  font-size: 13px;
+  text-align: center;
+  color: #fff;
+}
+
+.billshot-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.billshot-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.billshot-btn--main {
+  color: #1d1300;
+  background: theme(colors.genda);
+  border-color: theme(colors.genda);
+}
+
+.billshot-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

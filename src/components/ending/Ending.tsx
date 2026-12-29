@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { SPOTIFY_PLAYLIST_URL } from '../../audio/playlist'
 import {
@@ -7,46 +7,28 @@ import {
   formatMachineNo,
   useSession,
 } from '../../state/SessionContext'
+import BillPreview, { SHARE_TEXT } from './BillPreview'
+import { renderBill } from './billImage'
 import './ending.css'
-
-/** Wherever the site is actually being served from, so the link always opens. */
-const SHARE_URL = window.location.origin
-
-/** The line the share button puts on the clipboard, above the URL. */
-const SHARE_LINE = '₹20 mein ek ghanta mila tha. Ab time khatam.'
 
 /** The tube discharging. Short, and deliberately not a fade. */
 const CUT_MS = 200
 /** How long the dead screen stays dead before the bill comes up. */
 const DEAD_MS = 900
 
-const COPY_LABEL = {
-  idle: 'ye line copy karo',
-  done: 'copy ho gaya',
-  fail: 'copy nahi hua',
+/** After the bill has finished appearing, so drawing it never costs a frame. */
+const PICTURE_MS = 1600
+const FILE_NAME = 'cyber-cafe-bill.jpg'
+
+const SHARE_LABEL = {
+  idle: 'bill share karo',
+  busy: 'photo ban rahi hai',
+  fail: 'photo nahi bani',
 } as const
 
-type CopyState = keyof typeof COPY_LABEL
+type ShareState = keyof typeof SHARE_LABEL
 
-/** Clipboard API is https-only and can be denied; the old trick still works. */
-function legacyCopy(text: string): boolean {
-  const field = document.createElement('textarea')
-  field.value = text
-  field.setAttribute('readonly', '')
-  field.style.position = 'fixed'
-  field.style.top = '-1000px'
-  field.style.opacity = '0'
-  document.body.appendChild(field)
-  field.select()
-  let ok = false
-  try {
-    ok = document.execCommand('copy')
-  } catch {
-    ok = false
-  }
-  document.body.removeChild(field)
-  return ok
-}
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches
 
 /** The line every thermal receipt carries under the header. */
 function receiptStamp(): string {
@@ -64,7 +46,9 @@ export default function Ending() {
 
   // nothing on screen until the tube has finished going out
   const [lit, setLit] = useState(!!reduceMotion)
-  const [copyState, setCopyState] = useState<CopyState>('idle')
+  const [shareState, setShareState] = useState<ShareState>('idle')
+  const [preview, setPreview] = useState<string | null>(null)
+  const pictureRef = useRef<Promise<Blob> | null>(null)
 
   useEffect(() => {
     if (reduceMotion) return
@@ -77,14 +61,54 @@ export default function Ending() {
   const minutes = BILLED_MINUTES + extensionsUsed * PROMISED_MINUTES
   const billName = name.trim().toUpperCase() || 'GUEST'
 
-  async function copyShare() {
-    const text = `${SHARE_LINE}\n${SHARE_URL}`
+  const picture = useCallback(() => {
+    pictureRef.current ??= renderBill({
+      name: billName,
+      machine: formatMachineNo(machineNo),
+      minutes,
+      stamp: printedAt,
+      site: window.location.host,
+    })
+    return pictureRef.current
+  }, [billName, machineNo, minutes, printedAt])
+
+  // drawn before it is asked for: phones only open the share sheet straight
+  // from a tap, and a slow drawing would use the tap up
+  useEffect(() => {
+    if (!lit) return
+    const t = window.setTimeout(() => void picture().catch(() => {}), PICTURE_MS)
+    return () => window.clearTimeout(t)
+  }, [lit, picture])
+
+  useEffect(() => {
+    if (preview) return () => URL.revokeObjectURL(preview)
+  }, [preview])
+
+  async function shareBill() {
+    setShareState('busy')
+    let blob: Blob
     try {
-      await navigator.clipboard.writeText(text)
-      setCopyState('done')
+      blob = await picture()
     } catch {
-      setCopyState(legacyCopy(text) ? 'done' : 'fail')
+      pictureRef.current = null // let another tap try again
+      setShareState('fail')
+      return
     }
+    setShareState('idle')
+
+    const file = new File([blob], FILE_NAME, { type: blob.type })
+    if (isTouch() && navigator.canShare?.({ files: [file] })) {
+      // The link goes along where it can. On an iPhone, text beside the photo
+      // makes Instagram drop out of the list, and the photo has the address.
+      const text = /android/i.test(navigator.userAgent) ? SHARE_TEXT : undefined
+      try {
+        await navigator.share(text ? { files: [file], text } : { files: [file] })
+        return
+      } catch (e) {
+        if ((e as DOMException).name === 'AbortError') return // changed their mind
+      }
+    }
+    setPreview(URL.createObjectURL(blob))
   }
 
   const appear = (delay: number) =>
@@ -155,8 +179,8 @@ export default function Ending() {
             <button className="ending-btn ending-btn--pay" type="button" onClick={restart}>
               Phir se &#8377;20 de do
             </button>
-            <button className="ending-btn" type="button" onClick={copyShare} aria-live="polite">
-              {COPY_LABEL[copyState]}
+            <button className="ending-btn" type="button" onClick={shareBill} aria-live="polite">
+              {SHARE_LABEL[shareState]}
             </button>
           </motion.div>
 
@@ -172,6 +196,15 @@ export default function Ending() {
             </motion.a>
           )}
         </div>
+      )}
+
+      {preview && (
+        <BillPreview
+          src={preview}
+          fileName={FILE_NAME}
+          touch={isTouch()}
+          onClose={() => setPreview(null)}
+        />
       )}
     </div>
   )

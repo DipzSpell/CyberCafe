@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { hasAsset } from '../../assets'
+import { BULBS } from './bulbs'
 import './room.css'
 
 /**
@@ -8,13 +9,6 @@ import './room.css'
  * no real film, brand or game is depicted. Purely decorative.
  */
 
-const BULBS = [
-  { x: 24, y: 18, c: '#FF4D5E' },
-  { x: 72, y: 33, c: '#FFD23F' },
-  { x: 120, y: 38, c: '#3DDC84' },
-  { x: 168, y: 33, c: '#4DA8FF' },
-  { x: 216, y: 18, c: '#FF6EC7' },
-]
 /** 240px each; enough to cross a very wide window, the rest is clipped */
 const SWAGS = Array.from({ length: 12 }, (_, i) => i)
 /** Every third bulb is on the same wire, as on the real thing. */
