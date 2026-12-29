@@ -1,0 +1,183 @@
+/* ===== The cafe itself: painted wall, jhalar, posters ===== */
+
+.room {
+  /* where the second colour starts, down the wall */
+  --dado: 64%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.room-wall {
+  position: absolute;
+  inset: 0 0 var(--desk-h);
+  overflow: hidden;
+  /* oil paint, two colours, one stripe — every cafe, every clinic, every school */
+  background: linear-gradient(
+    180deg,
+    theme(colors.firozi) 0 var(--dado),
+    theme(colors.genda) var(--dado) calc(var(--dado) + 9px),
+    theme(colors.rani) calc(var(--dado) + 9px) 100%
+  );
+}
+
+/* light falling from the tube above; corners stay a little darker so the
+   monitor is still where the eye lands */
+.room-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 0%, rgba(255, 250, 215, 0.5), transparent 72%),
+    radial-gradient(ellipse 85% 95% at 50% 45%, transparent 45%, rgba(20, 8, 60, 0.42) 100%);
+}
+
+.room-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(3px) brightness(0.85) saturate(1.3);
+  /* the blur samples past the edges and would show a soft border */
+  transform: scale(1.06);
+}
+
+/* --- Jhalar --- */
+
+.room-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 60px;
+}
+
+.room-lights-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.room-lights-row svg {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.room-glow {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room-glow {
+    animation: room-twinkle 1.6s ease-in-out infinite alternate;
+  }
+
+  .room-glow--1 {
+    animation-delay: -1.6s;
+  }
+}
+
+@keyframes room-twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- What is stuck on the wall --- */
+
+/* each side is exactly the wall the monitor leaves free, so nothing can slide
+   behind it whatever the window size */
+.room-side {
+  position: absolute;
+  top: 74px;
+  bottom: var(--desk-h);
+  width: calc((100% - var(--monitor-w)) / 2);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.room-side--left {
+  left: 0;
+}
+
+.room-side--right {
+  right: 0;
+}
+
+.room-poster {
+  flex-shrink: 0;
+  width: min(66cqw, 250px, 29dvh);
+  height: auto;
+  filter: drop-shadow(2px 5px 5px rgba(10, 20, 50, 0.45));
+}
+
+.room-poster--film {
+  transform: rotate(-2.2deg);
+}
+
+.room-poster--sign {
+  transform: rotate(1.4deg);
+}
+
+.room-poster--rates {
+  transform: rotate(1.6deg);
+}
+
+.room-poster--game {
+  transform: rotate(-2deg);
+}
+
+/* less wall than a poster needs: leave it as wall */
+@container (max-width: 110px) {
+  .room-poster {
+    display: none;
+  }
+}
+
+.room-type {
+  font-family: Khand, Tahoma, sans-serif;
+  font-weight: 700;
+}
+
+/* --- Phone: the wall is above the monitor, not beside it --- */
+
+@media (max-width: 720px), (max-height: 520px) and (max-width: 1000px) {
+  .room {
+    /* high enough to show above the monitor, which covers the rest */
+    --dado: 44%;
+  }
+
+  .room-side {
+    top: 66px;
+    width: 50%;
+  }
+
+  .room-poster {
+    /* height of wall above the monitor, turned into a poster width */
+    width: min(38vw, calc((100dvh - var(--desk-h) - 79vw - 66px) * 0.68));
+  }
+
+  .room-poster--sign,
+  .room-poster--game {
+    display: none;
+  }
+}
+
+/* sideways phone: no wall above, a little on each side */
+@media (max-height: 520px) and (max-width: 1000px) and (orientation: landscape) {
+  .room-side {
+    width: calc((100% - var(--monitor-w)) / 2);
+  }
+
+  .room-poster {
+    width: min(74cqw, 44dvh);
+  }
+}

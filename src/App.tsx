@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import Monitor from './components/crt/Monitor'
+import Room from './components/crt/Room'
 import Desk from './components/crt/Desk'
 import BootSequence from './components/crt/BootSequence'
 import Register from './components/register/Register'
@@ -11,28 +11,14 @@ import { RadioProvider } from './audio/RadioContext'
 
 function Scene() {
   const { phase, machineNo, checkIn, bootComplete } = useSession()
-  // the backdrop is optional set dressing: if /bg.avif is not there, the room
-  // falls back to the painted gradients and nothing else changes
-  const [backdrop, setBackdrop] = useState(true)
 
   return (
-    <main className="crt-scene">
-      {backdrop && (
-        <>
-          <img
-            className="crt-backdrop"
-            src="/bg.avif"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            onError={() => setBackdrop(false)}
-          />
-          <div className="crt-backdrop-wash" aria-hidden="true" />
-        </>
-      )}
+    // time up and the power goes: the room dies with the picture
+    <main className={`crt-scene${phase === 'over' ? ' crt-scene--dark' : ''}`}>
+      <Room />
       <div className="crt-stage">
         {/* at 'over' the LED goes out with the picture — the bill is on dead glass */}
-        <Monitor powered={phase === 'booting' || phase === 'desktop'}>
+        <Monitor powered={phase !== 'over'}>
           {phase === 'booting' && <BootSequence machineNo={machineNo} onDone={bootComplete} />}
           {phase === 'desktop' && <Desktop />}
           {phase === 'over' && <Ending />}

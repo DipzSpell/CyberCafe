@@ -8,42 +8,27 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: theme(colors.cabinet-shadow);
-  background-image:
-    /* fluorescent tube pooling on the back wall */
-    radial-gradient(ellipse 120% 50% at 50% -12%, rgba(255, 255, 255, 0.2), transparent 62%),
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.7) 0%,
-      rgba(0, 0, 0, 0.83) 45%,
-      rgba(0, 0, 0, 0.9) 100%
-    );
+  background-color: theme(colors.firozi);
+  /* shared with the room, which hangs its posters around both */
+  --desk-h: clamp(96px, 24dvh, 210px);
+  /* the dvh term keeps the whole monitor on screen; ~72dvh tall in practice */
+  --monitor-w: min(94vw, 730px, 94dvh);
 }
 
-/* The room photograph, if one has been dropped in. Its whole job is depth —
-   it must never compete with the tube, which is the brightest thing on the
-   page. Blurred past recognition, dimmed to a third, then a dark wash on top.
-   Absent file: nothing renders and the painted gradients above carry the room
-   on their own. */
-.crt-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(4px) brightness(0.35) saturate(0.6);
-  /* the blur samples past the edges and would show a soft border */
-  transform: scale(1.06);
-  pointer-events: none;
+.crt-scene--dark .room,
+.crt-scene--dark .crt-desk {
+  filter: brightness(0.2) saturate(0.6);
 }
 
-.crt-backdrop-wash {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.72));
-  pointer-events: none;
+/* the shell goes dark too, but not by filter: that would dim the bill with it */
+.crt-scene--dark .crt-monitor {
+  background-color: #2c2820;
+  background-image: linear-gradient(177deg, rgba(255, 255, 255, 0.14), transparent 40%);
+  box-shadow: 0 14px 18px -8px rgba(0, 0, 0, 0.7);
+}
+
+.crt-scene--dark .crt-chin {
+  filter: brightness(0.3);
 }
 
 .crt-stage {
@@ -63,8 +48,7 @@
 .crt-monitor {
   position: relative;
   z-index: 1;
-  /* the dvh term keeps the whole monitor on screen; ~72dvh tall in practice */
-  width: min(94vw, 730px, 94dvh);
+  width: var(--monitor-w);
   /* sink the base well below the horizon so desk surface shows behind the
      monitor on both sides — that overlap is what makes it sit ON the desk */
   /* % is of the page width, so cap it: on a wide window the base would sink
@@ -232,8 +216,8 @@
 .crt-bloom {
   background: radial-gradient(
     ellipse 74% 66% at 50% 44%,
-    rgba(143, 227, 196, 0.13) 0%,
-    rgba(143, 227, 196, 0.05) 48%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 48%,
     transparent 78%
   );
 }
@@ -254,15 +238,15 @@
   background:
     radial-gradient(
       ellipse 98% 94% at 50% 50%,
-      transparent 38%,
-      rgba(0, 0, 0, 0.38) 74%,
-      rgba(0, 0, 0, 0.85) 100%
+      transparent 58%,
+      rgba(0, 0, 0, 0.16) 82%,
+      rgba(0, 0, 0, 0.5) 100%
     ),
     /* corners pinched harder than the edges */
-      radial-gradient(circle at 0% 0%, rgba(0, 0, 0, 0.65), transparent 26%),
-    radial-gradient(circle at 100% 0%, rgba(0, 0, 0, 0.65), transparent 26%),
-    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.65), transparent 26%),
-    radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.65), transparent 26%);
+      radial-gradient(circle at 0% 0%, rgba(0, 0, 0, 0.35), transparent 20%),
+    radial-gradient(circle at 100% 0%, rgba(0, 0, 0, 0.35), transparent 20%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.35), transparent 20%),
+    radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.35), transparent 20%);
 }
 
 /* a single diagonal sheen across the glass */
@@ -421,20 +405,21 @@
 
 .crt-desk {
   position: relative;
-  /* above the backdrop wash, which is a positioned sibling */
+  /* above the room, which is a positioned sibling */
   z-index: 1;
   flex-shrink: 0;
-  height: clamp(96px, 24dvh, 210px);
-  /* built on `cabinet`, not `cabinet-shadow` — a warmer, lighter plane so the
-     desk reads as a different surface from the wall instead of more of it */
-  background-color: theme(colors.cabinet);
-  background-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.7) 0%,
-    rgba(0, 0, 0, 0.46) 16%,
-    rgba(0, 0, 0, 0.4) 52%,
-    rgba(0, 0, 0, 0.6) 100%
-  );
+  height: var(--desk-h);
+  /* wood-print sunmica, orange as it always was */
+  background-color: theme(colors.sunmica);
+  background-image:
+    linear-gradient(180deg, rgba(60, 15, 0, 0.42) 0%, transparent 38%, rgba(60, 15, 0, 0.22) 100%),
+    repeating-linear-gradient(
+      90.6deg,
+      rgba(90, 35, 5, 0.2) 0 2px,
+      transparent 2px 13px,
+      rgba(255, 205, 130, 0.16) 13px 16px,
+      transparent 16px 37px
+    );
 }
 
 /* the monitor's shadow pooling where the desk meets the wall */
@@ -445,7 +430,7 @@
   right: 0;
   top: 0;
   height: 34%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent);
+  background: linear-gradient(180deg, rgba(50, 10, 0, 0.45), transparent);
   pointer-events: none;
 }
 
@@ -456,8 +441,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 5px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.45));
+  height: 6px;
+  background: linear-gradient(180deg, theme(colors.genda), #b97a08);
 }
 
 /* keyboard: seen from the same frontal angle as the monitor, so it reads
@@ -560,10 +545,10 @@
   position: absolute;
   inset: 34% 0 0;
   clip-path: polygon(7% 0, 93% 0, 85% 100%, 15% 100%);
-  background-color: theme(colors.cabinet-shadow);
+  background-color: #c8742c;
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 235, 200, 0.6) 0%,
     rgba(255, 255, 255, 0.1) 9%,
     rgba(0, 0, 0, 0.16) 45%,
     rgba(0, 0, 0, 0.3) 100%
@@ -590,8 +575,130 @@
   width: clamp(32px, 4.2vw, 50px);
   height: clamp(10px, 1.3vw, 16px);
   border-radius: 50%;
-  border: 2px solid rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba(70, 25, 0, 0.35);
   box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+/* mouse on a printed pad, right of the keyboard */
+.desk-pad {
+  position: absolute;
+  left: calc(50% + min(30%, 245px) + 22px);
+  bottom: 9%;
+  width: clamp(96px, 9vw, 136px);
+  height: clamp(48px, 9dvh, 80px);
+  border-radius: 7px;
+  transform: perspective(500px) rotateX(24deg);
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(circle at 24% 30%, theme(colors.genda) 0 13%, transparent 14%),
+    linear-gradient(155deg, #6a35d9 0 46%, theme(colors.rani) 46% 70%, #ff8a3d 70%);
+  box-shadow:
+    0 3px 0 #2b1160,
+    0 7px 9px rgba(50, 10, 0, 0.45);
+}
+
+.desk-pad::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 25px;
+  height: 66%;
+  border-radius: 12px 12px 13px 13px;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(0, 0, 0, 0.35) 47% 53%, transparent 53%) 0 0 / 100% 42%
+      no-repeat,
+    linear-gradient(180deg, #fffaf0, #d8cdb4);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* somebody's "Hits of 2006", face down */
+.desk-cd {
+  position: absolute;
+  left: 25%;
+  bottom: 16%;
+  width: clamp(58px, 6vw, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateX(-50%) perspective(400px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(circle, theme(colors.sunmica) 0 9%, #eef 9% 17%, transparent 17%),
+    conic-gradient(
+      from 20deg,
+      #ff7ac0,
+      #ffd84d,
+      #6df09a,
+      #56c7ff,
+      #b48aff,
+      #ff7ac0,
+      #ffd84d,
+      #6df09a,
+      #56c7ff,
+      #b48aff,
+      #ff7ac0
+    );
+  box-shadow: 0 5px 5px rgba(50, 10, 0, 0.5);
+}
+
+/* the packet that goes with the chai */
+.desk-biskut {
+  position: absolute;
+  left: 11%;
+  bottom: 18%;
+  width: clamp(76px, 7.4vw, 108px);
+  height: clamp(32px, 3.2vw, 46px);
+  display: grid;
+  place-items: center;
+  transform: rotate(-5deg);
+  border-radius: 3px;
+  font-family: Khand, Tahoma, sans-serif;
+  font-weight: 700;
+  font-size: clamp(17px, 1.7vw, 25px);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 1px 1px 0 #7a0f1b;
+  background: linear-gradient(
+    90deg,
+    #fff3c4 0 7%,
+    #e02f3c 7% 10%,
+    theme(colors.genda) 10% 20%,
+    #e02f3c 20% 80%,
+    theme(colors.genda) 80% 90%,
+    #e02f3c 90% 93%,
+    #fff3c4 93%
+  );
+  box-shadow:
+    inset 0 5px 5px rgba(255, 255, 255, 0.35),
+    inset 0 -5px 6px rgba(0, 0, 0, 0.2),
+    0 5px 6px rgba(50, 10, 0, 0.5);
+}
+
+/* small laptops and tablets: the keyboard takes the middle, so the rest moves
+   out to the edges, then drops off */
+@media (max-width: 1180px) {
+  .desk-biskut {
+    left: 4%;
+  }
+
+  .desk-cd {
+    left: 19%;
+  }
+
+  .desk-chai {
+    right: 4%;
+  }
+
+  .desk-ring {
+    display: none;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 940px) {
+  .desk-cd,
+  .desk-pad {
+    display: none;
+  }
 }
 
 /* ===== Phone: the tube is the whole product, everything else gets out ===== */
@@ -600,20 +707,28 @@
    4:3 and cannot be reshaped, so the only pixels to win back are the bezel,
    the desk and the room. All three give ground. */
 @media (max-width: 720px), (max-height: 520px) and (max-width: 1000px) {
+  .crt-scene {
+    /* edge to edge: the 6vw the desktop layout kept as breathing room is
+       ~23px of glass on a phone */
+    --monitor-w: min(100vw, 96dvh);
+    /* The tube is width-limited in portrait, so whatever height is left over is
+       only ever wall or desk; share it out and stand the monitor on something.
+       Sideways there is nothing left over and this falls back to a strip. */
+    --desk-h: max(
+      calc(22px + env(safe-area-inset-bottom, 0px)),
+      calc((100dvh - 80vw) * 0.38)
+    );
+  }
+
   .crt-stage {
-    /* nothing below to sit on any more, so centre the tube in the room */
-    align-items: center;
     padding: 4px 0 0;
   }
 
   .crt-monitor {
-    /* edge to edge: the 6vw the desktop layout kept as breathing room is
-       ~23px of glass on a phone */
-    width: min(100vw, 96dvh);
     /* a real bezel is ~18mm; at this size that reads as a border, not a
        cabinet — thin it until the picture is the only thing you see */
     padding: 1.7% 1.8% 0;
-    margin-bottom: 0;
+    margin-bottom: min(0px, calc(22px - var(--desk-h) * 0.28));
     border-radius: 2.6% / 2%;
   }
 
@@ -637,21 +752,36 @@
     margin-left: auto;
   }
 
-  /* the desk survives as a strip: enough to ground the monitor, not enough to
-     cost the picture anything. It also absorbs the home-indicator inset, so
-     nothing of the tube ever sits under it. */
-  .crt-desk {
-    height: calc(22px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .crt-desk::before {
-    height: 100%;
-  }
-
-  /* no room in portrait, and no physical keyboard to mirror anyway */
+  /* no physical keyboard to mirror here */
   .desk-keyboard,
-  .desk-chai,
   .desk-ring {
+    display: none;
+  }
+
+  .desk-biskut {
+    left: 6%;
+    bottom: 26%;
+  }
+
+  .desk-cd {
+    left: 43%;
+    bottom: 14%;
+  }
+
+  .desk-pad {
+    left: 55%;
+    bottom: 22%;
+  }
+
+  .desk-chai {
+    right: 5%;
+    bottom: 30%;
+  }
+}
+
+/* sideways, the desk is a strip with nothing on it */
+@media (max-height: 520px) and (max-width: 1000px) and (orientation: landscape) {
+  .crt-desk > * {
     display: none;
   }
 }

@@ -6,6 +6,10 @@
    phone screen and out through the bezel. */
 
 .register-overlay {
+  /* the counter software's lock screen: rays from behind the board */
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 22%, transparent 30%, rgba(60, 10, 110, 0.6) 100%),
+    repeating-conic-gradient(from 0deg at 50% 20%, #2f7bf0 0 9deg, #1f56cf 9deg 18deg);
   position: absolute;
   inset: 0;
   z-index: 10;

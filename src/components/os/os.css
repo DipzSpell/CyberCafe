@@ -12,12 +12,15 @@
   /* strip kept clear at the top of the glass for the billing readout */
   --os-top: 0px;
   --os-bottom: calc(var(--os-taskbar-h) + var(--os-dock-h));
-  /* teal-green: phosphor washed over the tube background */
-  background-color: theme(colors.screen-bg);
-  background-image:
-    radial-gradient(ellipse 120% 90% at 50% 40%, rgba(143, 227, 196, 0.1), transparent 70%),
-    linear-gradient(rgba(143, 227, 196, 0.16), rgba(143, 227, 196, 0.16));
+  background-color: #6fb4f5;
   font-family: Tahoma, Verdana, sans-serif;
+}
+
+.os-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* --- Desktop icons --- */
@@ -52,7 +55,11 @@
   font-size: 10px;
   line-height: 1.2;
   color: #fff;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+  /* dark on all sides: a label can land on cloud, sky or grass */
+  text-shadow:
+    0 0 3px #0a2450,
+    0 0 2px #0a2450,
+    1px 1px 1px #0a2450;
   padding: 1px 3px;
   text-align: center;
 }
@@ -188,8 +195,9 @@
   font-weight: 700;
   font-style: italic;
   color: #fff;
-  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.15));
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.6);
+  background-color: theme(colors.start-green);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.18));
   border: 0;
   border-right: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 0 8px 8px 0;
@@ -413,8 +421,8 @@
   padding: 2px;
   border: 1px solid rgba(0, 0, 0, 0.6);
   border-radius: 2px;
-  background-color: theme(colors.cabinet-shadow);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.28));
+  background-color: #4b3fb0;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     2px 3px 9px rgba(0, 0, 0, 0.45);
@@ -521,7 +529,7 @@
   height: 100%;
   transform-origin: bottom;
   transform: scaleY(0.16);
-  background: linear-gradient(180deg, theme(colors.phosphor), rgba(143, 227, 196, 0.35));
+  background: linear-gradient(180deg, #ff4d5e, #ffd23f 45%, #3ddc84);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -621,9 +629,9 @@
 }
 
 .wa-layer--on {
-  color: theme(colors.phosphor);
-  background: rgba(143, 227, 196, 0.16);
-  box-shadow: inset 0 0 4px rgba(143, 227, 196, 0.35);
+  color: #1d1300;
+  background: theme(colors.genda);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* --- Window contents --- */
@@ -633,26 +641,27 @@
   font-size: 15px;
   font-weight: 700;
   font-style: italic;
-  color: theme(colors.bill-red);
-  background: rgba(193, 53, 42, 0.1);
-  border-bottom: 1px solid rgba(193, 53, 42, 0.25);
+  color: #fff;
+  background: linear-gradient(90deg, #e0308a, #ff7ab8);
+  border-bottom: 1px solid #b01c68;
 }
 
 .os-orkut-section {
   margin: 8px;
-  border: 1px solid rgba(193, 53, 42, 0.25);
+  background: #fff;
+  border: 1px solid #f3a6cb;
 }
 
 .os-orkut-section-title {
   padding: 3px 6px;
   font-weight: 700;
   color: #fff;
-  background: rgba(193, 53, 42, 0.75);
+  background: #3f6fc4;
 }
 
 .os-orkut-row {
   padding: 5px 6px;
-  border-top: 1px solid rgba(193, 53, 42, 0.15);
+  border-top: 1px solid #f9d3e5;
 }
 
 .os-orkut-row:first-of-type {
@@ -668,11 +677,11 @@
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  background: rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: linear-gradient(160deg, #bfe3ff, #ffd0e6);
+  border: 1px solid #8fb6de;
   display: grid;
   place-items: center;
-  color: rgba(0, 0, 0, 0.35);
+  color: rgba(20, 30, 80, 0.7);
   font-size: 9px;
   text-align: center;
 }
@@ -681,7 +690,10 @@
   position: relative;
   height: 100%;
   min-height: 150px;
-  background: #000;
+  /* a sandstone map, stuck behind the error */
+  background:
+    linear-gradient(90deg, #8a5423 0 16%, transparent 16% 82%, #a4662c 82%),
+    linear-gradient(180deg, #58b4ee 0, #cfeaf6 44%, #d9a352 44%, #c58a3c 58%, #e6bd74 58%, #b87c34);
 }
 
 .os-cs-dialog {
@@ -730,8 +742,9 @@
 .os-yahoo-group {
   padding: 4px 6px;
   font-weight: 700;
-  background: rgba(36, 94, 220, 0.08);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  color: #fff;
+  background: linear-gradient(90deg, #6a1b9a, #a64bd6);
+  border-bottom: 1px solid #4a0f70;
 }
 
 .os-yahoo-buddy {
@@ -861,11 +874,13 @@
   outline-offset: -2px;
 }
 
-/* xp-blue on the teal desktop is 1.8:1 — a ring you cannot see is not a ring.
+/* the wallpaper runs from white cloud to dark grass, so the ring is two-tone.
    The label keeps its XP selection treatment underneath. */
 .os-icon:focus-visible {
   outline: 2px solid #fff;
   outline-offset: -1px;
+  /* white alone disappears against a cloud */
+  box-shadow: 0 0 0 3px #0a2450;
 }
 
 .wa-mute:focus-visible,
@@ -890,8 +905,8 @@
   gap: 4px;
   height: var(--os-dock-h);
   padding: 0 4px;
-  background-color: theme(colors.cabinet-shadow);
-  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.62));
+  background-color: #4b3fb0;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.3));
   border-top: 1px solid rgba(255, 255, 255, 0.28);
   font-family: Tahoma, Verdana, sans-serif;
 }
@@ -951,8 +966,8 @@
   bottom: var(--os-taskbar-h);
   z-index: 8500;
   padding: 0 6px 8px;
-  background-color: theme(colors.cabinet-shadow);
-  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.66));
+  background-color: #4b3fb0;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4));
   border-top: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.55);
   font-family: Tahoma, Verdana, sans-serif;
@@ -1035,8 +1050,8 @@
     min-height: 46px;
     padding: 6px 8px;
     text-align: left;
-    background: rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(143, 227, 196, 0.18);
+    background: rgba(12, 48, 130, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 3px;
   }
 

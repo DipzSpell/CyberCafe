@@ -32,7 +32,7 @@ function PixelGrid({ rows, palette }: PixelGridProps) {
 export function HeartIcon() {
   return (
     <PixelGrid
-      palette={{ d: '#7A2019', r: '#C1352A', l: '#DA7A6F', w: 'rgba(255,255,255,0.75)' }}
+      palette={{ d: '#8E1250', r: '#F0368A', l: '#FF8CC0', w: 'rgba(255,255,255,0.9)' }}
       rows={[
         '................',
         '..ddd.....ddd...',
@@ -59,7 +59,7 @@ export function HeartIcon() {
 export function CrosshairIcon() {
   return (
     <PixelGrid
-      palette={{ k: '#111111', g: '#3A4A42', r: '#C1352A' }}
+      palette={{ k: '#1B1B1B', g: '#FF9A1F', r: '#FF2D2D' }}
       rows={[
         '.......kk.......',
         '.......kk.......',
@@ -88,9 +88,9 @@ export function SmileyIcon() {
     <PixelGrid
       palette={{
         k: '#1A1A1A',
-        f: '#D8CDB4',
-        s: '#A89A7C',
-        w: 'rgba(255,255,255,0.85)',
+        f: '#FFD91F',
+        s: '#E89A00',
+        w: 'rgba(255,255,255,0.95)',
       }}
       rows={[
         '.....kkkkkk.....',
@@ -175,9 +175,9 @@ export function FolderIcon() {
   return (
     <PixelGrid
       palette={{
-        o: '#6B5E45',
-        m: '#D8CDB4',
-        s: '#A89A7C',
+        o: '#9A6200',
+        m: '#FFD45C',
+        s: '#E9A820',
         h: 'rgba(255,255,255,0.6)',
       }}
       rows={[

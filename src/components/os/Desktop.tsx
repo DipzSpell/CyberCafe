@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import Window, { type WindowFrame } from './Window'
 import Taskbar from './Taskbar'
+import Wallpaper from './Wallpaper'
 import DesktopIcon from './DesktopIcon'
 import Winamp from './Winamp'
 import SessionClock from './SessionClock'
@@ -98,6 +99,7 @@ export default function Desktop() {
 
   return (
     <div className="os-desktop" ref={desktopRef}>
+      <Wallpaper />
       <div className="os-icons">
         {IDS.map((id) => (
           <DesktopIcon
