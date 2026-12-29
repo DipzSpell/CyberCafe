@@ -9,7 +9,8 @@ import {
 } from '../../state/SessionContext'
 import './ending.css'
 
-const SHARE_URL = 'https://cybercafe.wtf'
+/** Wherever the site is actually being served from, so the link always opens. */
+const SHARE_URL = window.location.origin
 
 /** The line the share button puts on the clipboard, above the URL. */
 const SHARE_LINE = '₹20 mein ek ghanta mila tha. Ab time khatam.'
