@@ -69,8 +69,15 @@ export function parseMusicLink(text: string): ParsedLink {
   return error('Isme playlist nahi mili. Playlist kholo, phir Share se link copy karo.')
 }
 
-/** Playlist name for the display. Cosmetic: any failure is just no name. */
-export async function fetchLinkTitle(link: MusicLink): Promise<string | null> {
+interface LinkInfo {
+  title: string | null
+  cover: string | null
+}
+
+const NO_INFO: LinkInfo = { title: null, cover: null }
+
+/** Name and picture for the display. Cosmetic: any failure is just neither. */
+export async function fetchLinkInfo(link: MusicLink): Promise<LinkInfo> {
   const target =
     link.kind === 'spotify'
       ? `https://open.spotify.com/${link.uri.split(':').slice(1).join('/')}`
@@ -81,10 +88,11 @@ export async function fetchLinkTitle(link: MusicLink): Promise<string | null> {
     link.kind === 'spotify' ? 'https://open.spotify.com/oembed' : 'https://www.youtube.com/oembed'
   try {
     const res = await fetch(`${endpoint}?format=json&url=${encodeURIComponent(target)}`)
-    if (!res.ok) return null
-    const { title } = (await res.json()) as { title?: unknown }
-    return typeof title === 'string' && title ? title : null
+    if (!res.ok) return NO_INFO
+    const data = (await res.json()) as { title?: unknown; thumbnail_url?: unknown }
+    const text = (v: unknown) => (typeof v === 'string' && v ? v : null)
+    return { title: text(data.title), cover: text(data.thumbnail_url) }
   } catch {
-    return null
+    return NO_INFO
   }
 }

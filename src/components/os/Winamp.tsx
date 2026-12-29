@@ -10,18 +10,22 @@ import { MusicNoteIcon, SpeakerIcon } from './icons'
 const BARS = 14
 
 /**
- * Cover art, addressed straight off the video id: /covers/<id>.jpg. No mapping
- * table to keep in sync — drop a file in named after the id and it shows up.
- * Anything missing falls back to the note, so the row never changes size.
+ * Cover art. A file dropped in at /covers/<id>.jpg wins; otherwise it is the
+ * picture YouTube or Spotify itself serves for the track, loaded from them and
+ * never copied here. Failing both, the note: the row never changes size.
  */
-function Cover({ id, size }: { id: string | null; size: number }) {
-  const [failed, setFailed] = useState(false)
+function Cover({ size }: { size: number }) {
+  const { trackId, coverUrl } = useRadio()
+  const [failed, setFailed] = useState<string[]>([])
 
-  // a new track deserves a fresh attempt
-  useEffect(() => setFailed(false), [id])
+  const src = [
+    trackId && hasAsset(`/covers/${trackId}.jpg`) && `/covers/${trackId}.jpg`,
+    trackId && `https://i.ytimg.com/vi/${trackId}/mqdefault.jpg`,
+    coverUrl,
+  ].find((s): s is string => !!s && !failed.includes(s))
 
   const style = { width: size, height: size }
-  if (!id || failed || !hasAsset(`/covers/${id}.jpg`))
+  if (!src)
     return (
       <span className="wa-cover wa-cover--empty" style={style} aria-hidden="true">
         <MusicNoteIcon />
@@ -29,13 +33,16 @@ function Cover({ id, size }: { id: string | null; size: number }) {
     )
   return (
     <img
+      // a new element per picture, so the last song's never lingers
+      key={src}
       className="wa-cover"
       style={style}
-      src={`/covers/${id}.jpg`}
+      src={src}
       alt=""
       aria-hidden="true"
       decoding="async"
-      onError={() => setFailed(true)}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed((f) => [...f, src])}
     />
   )
 }
@@ -192,7 +199,7 @@ export default function Winamp({ onOwnPlaylist }: { onOwnPlaylist: () => void })
       <>
         <div className="wa-dock">
           {transport}
-          <Cover id={radio.trackId} size={22} />
+          <Cover size={26} />
           <div className="wa-dock-title">{title}</div>
           <button
             ref={speakerRef}
@@ -241,7 +248,7 @@ export default function Winamp({ onOwnPlaylist }: { onOwnPlaylist: () => void })
 
       <div className="wa-display">
         <div className="wa-now">
-          <Cover id={radio.trackId} size={40} />
+          <Cover size={50} />
           <div className="wa-now-meta">
             <Spectrum active={radio.playing && !muted} />
             {title}

@@ -21,7 +21,7 @@ import {
 } from 'react'
 import { PLAYLIST, shuffle, type Track } from './playlist'
 import { isMuted, subscribeCut, subscribeMute } from './engine'
-import { fetchLinkTitle, parseMusicLink, type MusicLink } from './link'
+import { fetchLinkInfo, parseMusicLink, type MusicLink } from './link'
 import type { SpotifyController } from './spotify'
 
 interface YTPlayer {
@@ -33,7 +33,7 @@ interface YTPlayer {
   previousVideo(): void
   setLoop(loop: boolean): void
   /** undocumented, so never assumed to be there */
-  getVideoData?(): { title?: string } | undefined
+  getVideoData?(): { title?: string; video_id?: string } | undefined
   playVideo(): void
   pauseVideo(): void
   setVolume(volume: number): void
@@ -65,8 +65,10 @@ export type RadioSource = 'cafe' | 'youtube' | 'spotify'
 
 interface RadioState {
   title: string
-  /** YouTube id of the current track — cover art is looked up by it */
+  /** YouTube id of the current track, if that is what is on */
   trackId: string | null
+  /** cover of the visitor's Spotify link; YouTube art goes by trackId */
+  coverUrl: string | null
   playing: boolean
   dead: boolean
   volume: number
@@ -142,6 +144,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [link, setLink] = useState<MusicLink | null>(null)
   const [listTitle, setListTitle] = useState<string | null>(null)
   const [songTitle, setSongTitle] = useState<string | null>(null)
+  const [songId, setSongId] = useState<string | null>(null)
+  const [coverUrl, setCoverUrl] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const listPlayedRef = useRef(false)
   const listNamedRef = useRef(false)
@@ -203,6 +207,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     setLink(next)
     setListTitle(null)
     setSongTitle(null)
+    setSongId(null)
+    setCoverUrl(null)
     setProblem(null)
     setPlaying(false)
     setDead(false)
@@ -316,7 +322,9 @@ export function RadioProvider({ children }: { children: ReactNode }) {
               if (own && !opening) {
                 listPlayedRef.current = true
                 playerRef.current?.setVolume(volumeRef.current)
-                setSongTitle(playerRef.current?.getVideoData?.()?.title || null)
+                const song = playerRef.current?.getVideoData?.()
+                setSongTitle(song?.title || null)
+                setSongId(song?.video_id || null)
               }
             } else {
               setPlaying(false)
@@ -361,10 +369,12 @@ export function RadioProvider({ children }: { children: ReactNode }) {
         wantPlayRef.current = false
         playerRef.current?.pauseVideo()
       }
-      void fetchLinkTitle(next).then((t) => {
+      void fetchLinkInfo(next).then(({ title, cover }) => {
         if (linkRef.current !== next) return
-        listNamedRef.current = !!t
-        setListTitle(t)
+        listNamedRef.current = !!title
+        setListTitle(title)
+        // a YouTube list changes picture with every song; a Spotify one cannot
+        if (next.kind === 'spotify') setCoverUrl(cover)
       })
       return null
     },
@@ -468,7 +478,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
         : dead
           ? 'radio band ho gaya'
           : queue[index].title,
-      trackId: dead || link ? null : queue[index].id,
+      trackId: link ? songId : dead ? null : queue[index].id,
+      coverUrl,
       playing,
       dead,
       volume,
@@ -489,7 +500,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     }),
     [
       dead, queue, index, playing, volume, prepare, start, toggle, skip, setVolume,
-      link, songTitle, listTitle, problem, playLink, playCafe, attachSpotify, spotifyState,
+      link, songTitle, songId, coverUrl, listTitle, problem, playLink, playCafe, attachSpotify, spotifyState,
     ],
   )
 

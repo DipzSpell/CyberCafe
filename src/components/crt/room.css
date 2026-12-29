@@ -65,26 +65,123 @@
   overflow: visible;
 }
 
-.room-glow {
-  opacity: 0.75;
-}
-
+/* The controller box every jhalar comes with: alternate, chase, chase, all on.
+   No bulb changes more than about once a second, well under anything that could
+   trouble someone sensitive to flashing. With reduced motion they just stay lit. */
 @media (prefers-reduced-motion: no-preference) {
   .room-glow {
-    animation: room-twinkle 1.6s ease-in-out infinite alternate;
+    animation: 7s linear infinite;
+  }
+
+  .room-glow--0 {
+    animation-name: room-blink-0;
   }
 
   .room-glow--1 {
-    animation-delay: -1.6s;
+    animation-name: room-blink-1;
+  }
+
+  .room-glow--2 {
+    animation-name: room-blink-2;
   }
 }
 
-@keyframes room-twinkle {
-  from {
-    opacity: 0.15;
-  }
-  to {
+/* bijli gayi: the jhalar goes with everything else */
+.crt-scene--dark .room-glow {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes room-blink-0 {
+  0%,
+  7.1%,
+  17.9%,
+  23.8%,
+  34.5%,
+  40.5%,
+  59.5%,
+  65.5%,
+  84.5%,
+  90.5%,
+  92.9%,
+  100% {
     opacity: 1;
+  }
+  9.5%,
+  15.5%,
+  26.2%,
+  32.1%,
+  42.9%,
+  48.8%,
+  51.2%,
+  57.1%,
+  67.9%,
+  73.8%,
+  76.2%,
+  82.1% {
+    opacity: 0;
+  }
+}
+
+@keyframes room-blink-1 {
+  9.5%,
+  15.5%,
+  26.2%,
+  32.1%,
+  42.9%,
+  48.8%,
+  67.9%,
+  73.8%,
+  84.5%,
+  90.5%,
+  92.9%,
+  100% {
+    opacity: 1;
+  }
+  0%,
+  7.1%,
+  17.9%,
+  23.8%,
+  34.5%,
+  40.5%,
+  51.2%,
+  57.1%,
+  59.5%,
+  65.5%,
+  76.2%,
+  82.1% {
+    opacity: 0;
+  }
+}
+
+@keyframes room-blink-2 {
+  0%,
+  7.1%,
+  17.9%,
+  23.8%,
+  51.2%,
+  57.1%,
+  76.2%,
+  82.1%,
+  84.5%,
+  90.5%,
+  92.9%,
+  100% {
+    opacity: 1;
+  }
+  9.5%,
+  15.5%,
+  26.2%,
+  32.1%,
+  34.5%,
+  40.5%,
+  42.9%,
+  48.8%,
+  59.5%,
+  65.5%,
+  67.9%,
+  73.8% {
+    opacity: 0;
   }
 }
 

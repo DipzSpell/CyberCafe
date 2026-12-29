@@ -17,6 +17,8 @@ const BULBS = [
 ]
 /** 240px each; enough to cross a very wide window, the rest is clipped */
 const SWAGS = Array.from({ length: 12 }, (_, i) => i)
+/** Every third bulb is on the same wire, as on the real thing. */
+const WIRES = [0, 1, 2]
 
 function Jhalar() {
   return (
@@ -28,23 +30,28 @@ function Jhalar() {
             {BULBS.map((b) => (
               <g key={b.x}>
                 <rect x={b.x - 2.5} y={b.y - 1} width="5" height="5" fill="#173B3F" />
-                <ellipse cx={b.x} cy={b.y + 9} rx="4.5" ry="6.5" fill={b.c} />
-                <ellipse cx={b.x - 1.4} cy={b.y + 7} rx="1.2" ry="2.2" fill="#fff" opacity="0.75" />
+                {/* switched off: tinted glass, no light in it */}
+                <ellipse cx={b.x} cy={b.y + 9} rx="4.5" ry="6.5" fill="#1B3A44" />
+                <ellipse cx={b.x} cy={b.y + 9} rx="4.5" ry="6.5" fill={b.c} opacity="0.4" />
+                <ellipse cx={b.x - 1.4} cy={b.y + 7} rx="1.2" ry="2.2" fill="#fff" opacity="0.35" />
               </g>
             ))}
           </svg>
         ))}
       </div>
-      {/* the glow is two whole rows fading against each other: two composited
-          layers, rather than sixty separately animated bulbs */}
-      {[0, 1].map((half) => (
-        <div key={half} className={`room-lights-row room-glow room-glow--${half}`}>
+      {/* the light itself, one row per wire: three composited layers blinking,
+          rather than sixty separately animated bulbs */}
+      {WIRES.map((wire) => (
+        <div key={wire} className={`room-lights-row room-glow room-glow--${wire}`}>
           {SWAGS.map((i) => (
             <svg key={i} width="240" height="60" viewBox="0 0 240 60">
-              {BULBS.filter((_, n) => (i * BULBS.length + n) % 2 === half).map((b) => (
+              {BULBS.filter((_, n) => (i * BULBS.length + n) % WIRES.length === wire).map((b) => (
                 <g key={b.x} fill={b.c}>
-                  <circle cx={b.x} cy={b.y + 9} r="17" opacity="0.22" />
-                  <circle cx={b.x} cy={b.y + 9} r="10" opacity="0.4" />
+                  <circle cx={b.x} cy={b.y + 9} r="26" opacity="0.14" />
+                  <circle cx={b.x} cy={b.y + 9} r="17" opacity="0.24" />
+                  <circle cx={b.x} cy={b.y + 9} r="10" opacity="0.45" />
+                  <ellipse cx={b.x} cy={b.y + 9} rx="4.5" ry="6.5" />
+                  <ellipse cx={b.x} cy={b.y + 9} rx="2.4" ry="4" fill="#fff" opacity="0.7" />
                 </g>
               ))}
             </svg>
