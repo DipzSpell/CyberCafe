@@ -48,7 +48,8 @@
 
 .crt-stage {
   position: relative;
-  z-index: 1;
+  /* in front of the desk: the monitor stands on it, not behind it */
+  z-index: 2;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -66,7 +67,9 @@
   width: min(94vw, 730px, 94dvh);
   /* sink the base well below the horizon so desk surface shows behind the
      monitor on both sides — that overlap is what makes it sit ON the desk */
-  margin-bottom: -7%;
+  /* % is of the page width, so cap it: on a wide window the base would sink
+     far enough to stand on the keyboard */
+  margin-bottom: max(-7%, -11dvh, -96px);
   /* thick bezel, chin roughly twice the side width */
   padding: 4.4% 4.6% 0;
   border-radius: 4% / 3%;

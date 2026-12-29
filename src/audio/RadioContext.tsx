@@ -89,6 +89,7 @@ function loadApi(): Promise<void> {
 
 export function RadioProvider({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLDivElement>(null)
+  /** Null until onReady: the object YT.Player returns has no methods before then. */
   const playerRef = useRef<YTPlayer | null>(null)
   const createdRef = useRef(false)
   const wantPlayRef = useRef(false)
@@ -101,6 +102,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false)
   const [dead, setDead] = useState(false)
   const [volume, setVolumeState] = useState(50)
+  const volumeRef = useRef(volume)
 
   const clearWatchdog = () => window.clearTimeout(watchdogRef.current)
 
@@ -149,7 +151,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     createdRef.current = true
     void loadApi().then(() => {
       if (!hostRef.current || !window.YT) return
-      playerRef.current = new window.YT.Player(hostRef.current, {
+      new window.YT.Player(hostRef.current, {
         host: 'https://www.youtube-nocookie.com',
         playerVars: {
           controls: 0,
@@ -160,10 +162,10 @@ export function RadioProvider({ children }: { children: ReactNode }) {
           iv_load_policy: 3,
         },
         events: {
-          onReady: () => {
-            const player = playerRef.current
-            if (!player) return
-            player.setVolume(volume)
+          onReady: (e: { target: YTPlayer }) => {
+            const player = e.target
+            playerRef.current = player
+            player.setVolume(volumeRef.current)
             if (isMuted()) player.mute()
             if (wantPlayRef.current) loadCurrent()
           },
@@ -182,8 +184,6 @@ export function RadioProvider({ children }: { children: ReactNode }) {
         },
       })
     })
-    // volume is read once at onReady; later changes go through setVolume
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadCurrent, advance])
 
   const start = useCallback(() => {
@@ -207,6 +207,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
   const setVolume = useCallback((v: number) => {
     setVolumeState(v)
+    volumeRef.current = v
     playerRef.current?.setVolume(v)
   }, [])
 
