@@ -115,10 +115,12 @@ export function SmileyIcon() {
 }
 
 /* Stands in for cover art that has not been dropped into /public/covers yet */
-export function MusicNoteIcon() {
+const LCD_NOTE = { p: '#8FE3C4', d: 'rgba(143,227,196,0.45)' }
+
+export function MusicNoteIcon({ palette = LCD_NOTE }: { palette?: Record<string, string> }) {
   return (
     <PixelGrid
-      palette={{ p: '#8FE3C4', d: 'rgba(143,227,196,0.45)' }}
+      palette={palette}
       rows={[
         '................',
         '.....pppppppp...',

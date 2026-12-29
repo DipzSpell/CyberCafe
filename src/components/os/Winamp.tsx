@@ -62,7 +62,7 @@ function Spectrum({ active }: { active: boolean }) {
  * title stay out, and the mute, volume and four ambience layers fold behind a
  * speaker icon that opens a sheet. Nothing is dropped — only stacked.
  */
-export default function Winamp() {
+export default function Winamp({ onOwnPlaylist }: { onOwnPlaylist: () => void }) {
   const handheld = useIsHandheld()
   const radio = useRadio()
   const [muted, setMutedState] = useState(isMuted)
@@ -108,6 +108,22 @@ export default function Winamp() {
     if (!handheld) setSheetOpen(false)
   }, [handheld])
 
+  // Spotify's player does its own skipping and has no volume to set
+  const spotify = radio.source === 'spotify'
+
+  const ownPlaylist = (
+    <button
+      className="wa-own"
+      type="button"
+      onClick={() => {
+        setSheetOpen(false)
+        onOwnPlaylist()
+      }}
+    >
+      + apni playlist bajao
+    </button>
+  )
+
   const muteButton = (
     <button
       className="wa-mute"
@@ -128,6 +144,7 @@ export default function Winamp() {
         min={0}
         max={100}
         value={radio.volume}
+        disabled={spotify}
         onChange={(e) => radio.setVolume(Number(e.target.value))}
       />
     </label>
@@ -147,7 +164,7 @@ export default function Winamp() {
 
   const transport = (
     <>
-      <button className="wa-btn" type="button" onClick={radio.prev} aria-label="Previous track">
+      <button className="wa-btn" type="button" onClick={radio.prev} disabled={spotify} aria-label="Previous track">
         &#9198;
       </button>
       <button
@@ -158,7 +175,7 @@ export default function Winamp() {
       >
         {radio.playing ? '⏸' : '▶'}
       </button>
-      <button className="wa-btn" type="button" onClick={radio.next} aria-label="Next track">
+      <button className="wa-btn" type="button" onClick={radio.next} disabled={spotify} aria-label="Next track">
         &#9197;
       </button>
     </>
@@ -207,6 +224,7 @@ export default function Winamp() {
               </div>
               <div className="wa-sheet-row">{volumeSlider}</div>
               <div className="wa-sheet-layers">{layerButtons}</div>
+              {ownPlaylist}
             </div>
           </>
         )}
@@ -242,6 +260,7 @@ export default function Winamp() {
       </div>
 
       <div className="wa-layers">{layerButtons}</div>
+      {ownPlaylist}
     </div>
   )
 }

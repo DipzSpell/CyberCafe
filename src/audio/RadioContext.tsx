@@ -21,9 +21,19 @@ import {
 } from 'react'
 import { PLAYLIST, shuffle, type Track } from './playlist'
 import { isMuted, subscribeCut, subscribeMute } from './engine'
+import { fetchLinkTitle, parseMusicLink, type MusicLink } from './link'
+import type { SpotifyController } from './spotify'
 
 interface YTPlayer {
   loadVideoById(id: string): void
+  loadPlaylist(options: { list: string; listType: 'playlist' }): void
+  /** empty or null until a playlist has actually been fetched */
+  getPlaylist(): string[] | null
+  nextVideo(): void
+  previousVideo(): void
+  setLoop(loop: boolean): void
+  /** undocumented, so never assumed to be there */
+  getVideoData?(): { title?: string } | undefined
   playVideo(): void
   pauseVideo(): void
   setVolume(volume: number): void
@@ -46,6 +56,12 @@ declare global {
 const PLAYING = 1
 const BUFFERING = 3
 const WATCHDOG_MS = 6000
+/** Tracks in a visitor's playlist that may fail in a row before we give up. */
+const MAX_LIST_FAILURES = 8
+const LIST_PROBLEM = 'Playlist nahi khuli. Dekho kahin private toh nahi hai.'
+
+/** Whose music is on: the cafe's own, or a playlist the visitor brought. */
+export type RadioSource = 'cafe' | 'youtube' | 'spotify'
 
 interface RadioState {
   title: string
@@ -62,6 +78,20 @@ interface RadioState {
   next: () => void
   prev: () => void
   setVolume: (v: number) => void
+
+  source: RadioSource
+  /** name of the visitor's playlist, once known */
+  listTitle: string | null
+  /** why their last link did not play; already worded for them */
+  problem: string | null
+  /** Play a pasted link. Returns a message if it is not one we can play. */
+  playLink: (text: string) => string | null
+  /** Back to the cafe's own music, optionally saying why. */
+  playCafe: (problem?: string) => void
+  /** set while Spotify is on: its player must be mounted for this */
+  spotifyUri: string | null
+  attachSpotify: (controller: SpotifyController | null) => void
+  spotifyState: (playing: boolean) => void
 }
 
 const RadioContext = createContext<RadioState | null>(null)
@@ -105,6 +135,20 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [dead, setDead] = useState(false)
   const [volume, setVolumeState] = useState(50)
   const volumeRef = useRef(volume)
+
+  // the visitor's own music. The ref is what player callbacks read; the state
+  // is what gets drawn.
+  const linkRef = useRef<MusicLink | null>(null)
+  const [link, setLink] = useState<MusicLink | null>(null)
+  const [listTitle, setListTitle] = useState<string | null>(null)
+  const [songTitle, setSongTitle] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const listPlayedRef = useRef(false)
+  const listNamedRef = useRef(false)
+  const spotifyRef = useRef<SpotifyController | null>(null)
+  const spotifyPlayingRef = useRef(false)
+  /** paused by the mute button, not by the listener */
+  const spotifyMutedRef = useRef(false)
 
   const clearWatchdog = () => window.clearTimeout(watchdogRef.current)
 
@@ -153,6 +197,83 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   )
   advanceRef.current = advance
 
+  const switchTo = useCallback((next: MusicLink | null) => {
+    clearWatchdog()
+    linkRef.current = next
+    setLink(next)
+    setListTitle(null)
+    setSongTitle(null)
+    setProblem(null)
+    setPlaying(false)
+    setDead(false)
+    failuresRef.current = 0
+    listPlayedRef.current = false
+    listNamedRef.current = false
+    spotifyPlayingRef.current = false
+    spotifyMutedRef.current = false
+  }, [])
+
+  const playCafe = useCallback(
+    (why?: string) => {
+      switchTo(null)
+      setProblem(why ?? null)
+      wantPlayRef.current = true
+      playerRef.current?.setLoop(false)
+      playerRef.current?.setVolume(volumeRef.current)
+      loadCurrent()
+    },
+    [switchTo, loadCurrent],
+  )
+
+  /** Hand the visitor's YouTube link to the same hidden player. */
+  const loadLink = useCallback(() => {
+    const player = playerRef.current
+    const current = linkRef.current
+    if (!player || current?.kind !== 'youtube') return
+    clearWatchdog()
+    if (current.video) {
+      // one song; ENDED plays it again, onError says so if it cannot be played
+      player.loadVideoById(current.video)
+      return
+    }
+
+    // Asked for a list it cannot open, the player just carries on with the one
+    // it has. Any single video makes it forget that one first — silently, as
+    // it can be heard for a moment before the new list arrives.
+    if (player.getPlaylist()?.length) {
+      player.setVolume(0)
+      player.loadVideoById(queue[indexRef.current].id)
+    }
+    player.loadPlaylist({ list: current.list!, listType: 'playlist' })
+    player.setLoop(true)
+
+    // No event says "no such playlist": the list simply stays empty. An unknown
+    // name as well means it is private or gone; a known one is a slow line.
+    const check = (final: boolean) => {
+      if (listPlayedRef.current) return
+      // it opened but is silent: autoplay was refused, play is a tap away
+      if (playerRef.current?.getPlaylist()?.length) {
+        playerRef.current.setVolume(volumeRef.current)
+        return
+      }
+      if (final || !listNamedRef.current) playCafe(LIST_PROBLEM)
+      else watchdogRef.current = window.setTimeout(() => check(true), WATCHDOG_MS)
+    }
+    watchdogRef.current = window.setTimeout(() => check(false), WATCHDOG_MS)
+  }, [playCafe, queue])
+
+  const listError = useCallback(() => {
+    const player = playerRef.current
+    const length = player?.getPlaylist()?.length ?? 0
+    failuresRef.current += 1
+    if (!player || length < 2 || failuresRef.current >= Math.min(length, MAX_LIST_FAILURES)) {
+      const single = linkRef.current?.kind === 'youtube' && linkRef.current.video
+      playCafe(single ? 'Ye gaana yahan nahi chalta. Koi aur link daalo.' : LIST_PROBLEM)
+      return
+    }
+    player.nextVideo()
+  }, [playCafe])
+
   const prepare = useCallback(() => {
     if (createdRef.current) return
     createdRef.current = true
@@ -174,11 +295,16 @@ export function RadioProvider({ children }: { children: ReactNode }) {
             playerRef.current = player
             player.setVolume(volumeRef.current)
             if (isMuted()) player.mute()
-            if (wantPlayRef.current) loadCurrent()
+            if (linkRef.current?.kind === 'youtube') loadLink()
+            else if (wantPlayRef.current) loadCurrent()
           },
           onStateChange: (e: { data: number }) => {
             if (e.data === PLAYING) {
-              clearWatchdog()
+              const own = linkRef.current
+              // an empty list means this is still the song from before it, so
+              // the watchdog has to go on waiting for theirs
+              const opening = own?.kind === 'youtube' && !own.video && !playerRef.current?.getPlaylist()?.length
+              if (!opening) clearWatchdog()
               // paused, or time ran out, while this was still loading
               if (!wantPlayRef.current) {
                 playerRef.current?.pauseVideo()
@@ -187,28 +313,79 @@ export function RadioProvider({ children }: { children: ReactNode }) {
               playedRef.current = true
               failuresRef.current = 0
               setPlaying(true)
+              if (own && !opening) {
+                listPlayedRef.current = true
+                playerRef.current?.setVolume(volumeRef.current)
+                setSongTitle(playerRef.current?.getVideoData?.()?.title || null)
+              }
             } else {
               setPlaying(false)
-              if (e.data === 0) advance(1, false) // ENDED → next track
+              // ENDED → next track; a visitor's playlist moves on by itself,
+              // their single song goes round again
+              if (e.data === 0) {
+                if (!linkRef.current) advance(1, false)
+                else if (linkRef.current.kind === 'youtube' && linkRef.current.video && wantPlayRef.current)
+                  playerRef.current?.playVideo()
+              }
             }
           },
           // dead / private / embedding-disabled / region-blocked
-          onError: () => advance(1),
+          onError: () => (linkRef.current ? listError() : advance(1)),
         },
       })
     })
-  }, [loadCurrent, advance])
+  }, [loadCurrent, advance, loadLink, listError])
 
   const start = useCallback(() => {
+    // whoever sat here before took their playlist with them
+    switchTo(null)
     wantPlayRef.current = true
-    failuresRef.current = 0
-    setDead(false)
+    playerRef.current?.setLoop(false)
+    playerRef.current?.setVolume(volumeRef.current)
     prepare()
     const player = playerRef.current
     if (player) loadCurrent() // ready already; play inside the gesture
-  }, [prepare, loadCurrent])
+  }, [prepare, loadCurrent, switchTo])
+
+  const playLink = useCallback(
+    (text: string): string | null => {
+      const next = parseMusicLink(text)
+      if (next.kind === 'error') return next.message
+      switchTo(next)
+      if (next.kind === 'youtube') {
+        wantPlayRef.current = true
+        prepare()
+        loadLink() // now, inside the tap; onReady does it if the API is still loading
+      } else {
+        // its player mounts in the window and starts itself
+        wantPlayRef.current = false
+        playerRef.current?.pauseVideo()
+      }
+      void fetchLinkTitle(next).then((t) => {
+        if (linkRef.current !== next) return
+        listNamedRef.current = !!t
+        setListTitle(t)
+      })
+      return null
+    },
+    [switchTo, prepare, loadLink],
+  )
+
+  const attachSpotify = useCallback((controller: SpotifyController | null) => {
+    spotifyRef.current = controller
+  }, [])
+
+  const spotifyState = useCallback((isPlaying: boolean) => {
+    if (linkRef.current?.kind !== 'spotify') return
+    spotifyPlayingRef.current = isPlaying
+    setPlaying(isPlaying)
+  }, [])
 
   const toggle = useCallback(() => {
+    if (linkRef.current?.kind === 'spotify') {
+      spotifyRef.current?.togglePlay()
+      return
+    }
     const player = playerRef.current
     if (!player) return
     if (playing) {
@@ -226,12 +403,22 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   /** ⏮ ⏭ — asking for a track is asking to hear it. */
   const skip = useCallback(
     (delta: number) => {
+      if (linkRef.current?.kind === 'spotify') return // its API has no such thing
       wantPlayRef.current = true
       failuresRef.current = 0
+      if (linkRef.current?.video) {
+        loadLink() // a list of one: skipping either way lands on it again
+        return
+      }
+      if (linkRef.current) {
+        if (delta > 0) playerRef.current?.nextVideo()
+        else playerRef.current?.previousVideo()
+        return
+      }
       setDead(false)
       advance(delta, false)
     },
-    [advance],
+    [advance, loadLink],
   )
 
   const setVolume = useCallback((v: number) => {
@@ -240,7 +427,23 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     playerRef.current?.setVolume(v)
   }, [])
 
-  useEffect(() => subscribeMute((m) => (m ? playerRef.current?.mute() : playerRef.current?.unMute())), [])
+  useEffect(
+    () =>
+      subscribeMute((m) => {
+        if (m) playerRef.current?.mute()
+        else playerRef.current?.unMute()
+
+        // Spotify has no volume to turn down, so mute holds it at pause
+        if (m && spotifyPlayingRef.current) {
+          spotifyMutedRef.current = true
+          spotifyRef.current?.pause()
+        } else if (!m && spotifyMutedRef.current) {
+          spotifyMutedRef.current = false
+          spotifyRef.current?.resume()
+        }
+      }),
+    [],
+  )
 
   // 0:00 — the song stops mid-bar, same as everything else. The watchdog goes
   // too, or a track that was still loading would "advance" onto a dead screen.
@@ -250,6 +453,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
         clearWatchdog()
         wantPlayRef.current = false
         playerRef.current?.pauseVideo()
+        spotifyRef.current?.pause()
         setPlaying(false)
       }),
     [],
@@ -259,8 +463,12 @@ export function RadioProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<RadioState>(
     () => ({
-      title: dead ? 'radio band ho gaya' : queue[index].title,
-      trackId: dead ? null : queue[index].id,
+      title: link
+        ? (songTitle ?? listTitle ?? 'tumhari playlist')
+        : dead
+          ? 'radio band ho gaya'
+          : queue[index].title,
+      trackId: dead || link ? null : queue[index].id,
       playing,
       dead,
       volume,
@@ -270,8 +478,19 @@ export function RadioProvider({ children }: { children: ReactNode }) {
       next: () => skip(1),
       prev: () => skip(-1),
       setVolume,
+      source: link?.kind ?? 'cafe',
+      listTitle,
+      problem,
+      playLink,
+      playCafe,
+      spotifyUri: link?.kind === 'spotify' ? link.uri : null,
+      attachSpotify,
+      spotifyState,
     }),
-    [dead, queue, index, playing, volume, prepare, start, toggle, skip, setVolume],
+    [
+      dead, queue, index, playing, volume, prepare, start, toggle, skip, setVolume,
+      link, songTitle, listTitle, problem, playLink, playCafe, attachSpotify, spotifyState,
+    ],
   )
 
   return (

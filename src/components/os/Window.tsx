@@ -15,6 +15,8 @@ interface WindowProps {
   zIndex: number
   focused: boolean
   maximized: boolean
+  /** out of sight but still running: a player inside must not be torn down */
+  hidden?: boolean
   /** false on a phone, where full-screen is the only size a window has */
   allowMaximize?: boolean
   dragArea: React.RefObject<HTMLDivElement>
@@ -32,6 +34,7 @@ export default function Window({
   zIndex,
   focused,
   maximized,
+  hidden = false,
   allowMaximize = true,
   dragArea,
   onFocus,
@@ -46,13 +49,13 @@ export default function Window({
 
   // take the keyboard when opened, so Escape and Tab act on this window
   useEffect(() => {
-    rootRef.current?.focus({ preventScroll: true })
-  }, [])
+    if (!hidden) rootRef.current?.focus({ preventScroll: true })
+  }, [hidden])
 
   return (
     <motion.div
       ref={rootRef}
-      className={`os-window${focused ? ' os-window--focused' : ''}${maximized ? ' os-window--max' : ''}`}
+      className={`os-window${focused ? ' os-window--focused' : ''}${maximized ? ' os-window--max' : ''}${hidden ? ' os-window--hidden' : ''}`}
       style={{ ...frame, zIndex }}
       drag={!maximized}
       dragControls={dragControls}

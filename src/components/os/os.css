@@ -104,6 +104,11 @@
   border-radius: 0;
 }
 
+/* put away, not torn down: whatever is playing inside keeps playing */
+.os-window--hidden {
+  visibility: hidden;
+}
+
 .os-titlebar {
   display: flex;
   align-items: center;
@@ -705,7 +710,152 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
+.wa-btn:disabled,
+.wa-vol input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wa-own {
+  display: block;
+  width: calc(100% - 6px);
+  margin: 0 3px 3px;
+  padding: 3px;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #ff5fa8, #d0246f);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.wa-sheet .wa-own {
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 10px 4px;
+  font-size: 11px;
+}
+
 /* --- Window contents --- */
+
+/* Meri Playlist */
+.pl {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.pl-form {
+  padding: 8px 10px 6px;
+  background: linear-gradient(180deg, #ffe9a8, #ffd0e6);
+  border-bottom: 1px solid #f3a6cb;
+}
+
+.pl-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pl-row {
+  display: flex;
+  gap: 5px;
+}
+
+.pl-input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.9);
+  background: #fff;
+  border: 1px solid #7f9db9;
+  border-radius: 0;
+}
+
+.pl-input::placeholder {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.pl-go {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.pl-problem {
+  margin-top: 4px;
+  line-height: 1.35;
+  color: #a01c14;
+}
+
+.pl-problem:empty {
+  display: none;
+}
+
+.pl-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #eaf3ff;
+  border-bottom: 1px solid #b9d3f3;
+}
+
+.pl-now-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.pl-now .os-btn {
+  flex-shrink: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.pl-spotify {
+  flex: 1;
+  /* the shortest Spotify draws with its controls intact */
+  display: flex;
+  min-height: 164px;
+  padding: 6px;
+}
+
+.pl-spotify iframe {
+  flex: 1;
+  min-width: 0;
+  /* stretch to the space left, whatever height the API wrote on it */
+  height: auto;
+  min-height: 152px;
+  border: 0;
+}
+
+.pl-note {
+  padding: 7px 10px 8px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.pl-steps {
+  margin: 0;
+  padding: 8px 10px 10px 28px;
+  list-style: decimal;
+  line-height: 1.6;
+}
+
+.pl-steps-note {
+  list-style: none;
+  color: rgba(0, 0, 0, 0.6);
+}
 
 .os-orkut-header {
   padding: 6px 8px;
@@ -958,6 +1108,7 @@
 .wa-btn:focus-visible,
 .wa-layer:focus-visible,
 .wa-speaker:focus-visible,
+.wa-own:focus-visible,
 .wa-vol input:focus-visible {
   outline: 2px solid theme(colors.phosphor);
   outline-offset: 1px;
@@ -1130,6 +1281,16 @@
   .os-startmenu-item {
     min-height: 36px;
   }
+
+  .wa-own {
+    padding: 8px 4px;
+  }
+
+  /* under 16px iOS zooms the page in to a focused field */
+  .pl-input {
+    font-size: 16px;
+    padding: 7px 8px;
+  }
 }
 
 /* --- Phone: full-screen apps, docked radio, one-thumb reach ---------------
@@ -1203,6 +1364,19 @@
     font-size: 12px;
   }
 
+  /* Spotify's one-line player: the full one would fill the whole window and
+     leave nowhere for a thumb to scroll from */
+  .pl-spotify {
+    flex: none;
+    min-height: 80px;
+    padding: 0;
+  }
+
+  .pl-spotify iframe {
+    height: 80px;
+    min-height: 0;
+  }
+
   /* the readout shrinks but never wraps and never leaves the glass */
   .os-readout {
     top: 2px;
@@ -1238,5 +1412,56 @@
   .os-bhaiya-actions .os-btn {
     min-width: 82px;
     padding: 8px 14px;
+  }
+}
+
+/* --- The smallest tubes: phones under 340px, short landscape -------------
+   Five icons two-up need three rows, and there is only room for two. */
+
+@container (max-height: 240px) {
+  .wa-sheet {
+    max-height: calc(100% - var(--os-taskbar-h) - var(--os-top));
+    overflow-y: auto;
+    padding-bottom: 5px;
+  }
+
+  .wa-sheet-head {
+    padding: 2px 0 3px;
+  }
+
+  .wa-sheet-row {
+    padding-bottom: 3px;
+  }
+
+  .wa-sheet-layers .wa-layer {
+    padding: 5px 4px;
+  }
+
+  .wa-sheet .wa-own {
+    margin-top: 4px;
+    padding: 6px 4px;
+  }
+}
+
+@container (max-width: 330px) and (max-height: 240px) {
+  .os-icons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .os-icon {
+    gap: 4px;
+    min-height: 44px;
+    padding: 4px;
+  }
+
+  .os-icon svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+
+  .os-icon-label {
+    padding: 0;
+    font-size: 9px;
   }
 }

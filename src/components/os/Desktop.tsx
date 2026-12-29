@@ -5,15 +5,17 @@ import Wallpaper from './Wallpaper'
 import DesktopIcon from './DesktopIcon'
 import Winamp from './Winamp'
 import SessionClock from './SessionClock'
-import { HeartIcon, CrosshairIcon, SmileyIcon, FolderIcon } from './icons'
+import { HeartIcon, CrosshairIcon, SmileyIcon, FolderIcon, MusicNoteIcon } from './icons'
 import Orkut from './windows/Orkut'
 import CounterStrike from './windows/CounterStrike'
 import YahooMessenger from './windows/YahooMessenger'
 import NewFolder from './windows/NewFolder'
+import MyPlaylist from './windows/MyPlaylist'
+import { useRadio } from '../../audio/RadioContext'
 import { useIsHandheld } from '../../state/useMediaQuery'
 import './os.css'
 
-type WindowId = 'orkut' | 'cs' | 'yahoo' | 'folder'
+type WindowId = 'orkut' | 'cs' | 'yahoo' | 'folder' | 'playlist'
 
 interface WinState {
   open: boolean
@@ -54,6 +56,12 @@ const DEFS: Record<WindowId, WindowDef> = {
     frame: { left: '20%', top: '22%', width: '56%', height: '52%' },
     content: () => <NewFolder />,
   },
+  playlist: {
+    title: 'Meri Playlist',
+    icon: () => <MusicNoteIcon palette={{ p: '#FF7A1A', d: '#A83C00' }} />,
+    frame: { left: '16%', top: 'max(var(--os-top), 6%)', width: '66%', height: '80%' },
+    content: () => <MyPlaylist />,
+  },
 }
 
 const IDS = Object.keys(DEFS) as WindowId[]
@@ -65,16 +73,22 @@ export default function Desktop() {
   // a 350px-wide tube has no room for a 76%-wide floating window, and dragging
   // one with a thumb inside a CRT is a worse toy than it sounds
   const handheld = useIsHandheld()
+  const { spotifyUri } = useRadio()
   const zCounter = useRef(1)
   const [wins, setWins] = useState<Record<WindowId, WinState>>({
     orkut: closedWin,
     cs: closedWin,
     yahoo: closedWin,
     folder: closedWin,
+    playlist: closedWin,
   })
 
   // the front window is the front one you can see, not one you just minimised
   const topZ = Math.max(...IDS.map((id) => (wins[id].minimized ? 0 : wins[id].z)))
+
+  const visible = (id: WindowId) => wins[id].open && !wins[id].minimized
+  // Spotify plays from inside its window, so closing that only puts it away
+  const mounted = (id: WindowId) => visible(id) || (id === 'playlist' && !!spotifyUri)
 
   function update(id: WindowId, patch: Partial<WinState>) {
     setWins((w) => ({ ...w, [id]: { ...w[id], ...patch } }))
@@ -114,7 +128,7 @@ export default function Desktop() {
         ))}
       </div>
 
-      {IDS.filter((id) => wins[id].open && !wins[id].minimized).map((id) => (
+      {IDS.filter(mounted).map((id) => (
         <Window
           key={id}
           title={DEFS[id].title}
@@ -122,6 +136,7 @@ export default function Desktop() {
           zIndex={wins[id].z}
           focused={wins[id].z === topZ}
           maximized={wins[id].maximized || handheld}
+          hidden={!visible(id)}
           allowMaximize={!handheld}
           dragArea={workAreaRef}
           onFocus={() => focusWindow(id)}
@@ -133,7 +148,7 @@ export default function Desktop() {
         </Window>
       ))}
 
-      <Winamp />
+      <Winamp onOwnPlaylist={() => openWindow('playlist')} />
 
       {/* burnt into the corner of the glass, not a taskbar tray item */}
       <SessionClock />
